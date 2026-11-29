@@ -751,10 +751,21 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
   mirrors the rotation on the server (`next_in_rotation`, `save_round`, `set_seating_order`, new internal
   `round_rule_dealer`): after each round the seat before the last dealer still in deals, the player who got the first
   open card. "The dealer's left" for joins (054) and re-entries (056) becomes the seat after the dealer, which still
-  deals last. No signature changes, so old APKs keep working; their own "deals next" label is wrong until updated.
+  deals last (Sree reopened this seat on Nov 28, Q65). No signature changes, so old APKs keep working; their own "deals next" label is wrong until updated.
   Rollback restores the 052 / 044 / 054 / 056 bodies; CI's rollback replay, pgTAP `46` and the moved older files cover
   it. The app's one rule stays `utils/dealerRotation.ts` (`dealsAfter` replaces `seatAfter`). Not applied anywhere;
   analysis in `docs/dealer-anticlockwise.md`.
+
+### 2026-11-27 — 056 on live; one layout for every phone; the APK waits for everything not crazy hard
+- Migration 056 (the re-entry seat on the dealer's left) applied to live on Sree's yes after #183 merged; #175 (the
+  awards chips) merged. Live and staging now both run 053–056.
+- Sree (D144): the staging APK waits until everything except WhatsApp, the iPhone, Telugu, the other tutorials and
+  the delete grace is done; in flight for it: small batch 5 (#187), Players · Admins (#188), the dealer moving
+  anticlockwise with migration 057 (#189, written, applied only after its merge on Sree's yes, D145).
+- Layout rule (Q64 → D147): no screen-size or font-scale switches; every small-phone fix is one layout for all phones
+  (wrap, shorter words, shrink-to-fit titles), checked by the one `small` CI phone.
+- New game on edge-to-edge Android: the keyboard's reported top leaves out the navigation bar, so the
+  keyboard-avoiding view adds it to its offset (#187).
 
 ### 2026-11-27 — The staging APK waits for the awards chips (D129)
 - Sree paused the APK until the Awards screen has the four chips he asked for on Nov 21 (D128: By drops left
