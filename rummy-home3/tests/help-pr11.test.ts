@@ -294,6 +294,26 @@ test('HL11-9 D98: Find in database is a section of Add players with its own pict
   assert.match(src('app/(screens)/players/new.tsx'), /<HelpButton topic="add-players" anchor="find-in-database" \/>/, 'the ? on Find in database opens this section');
 });
 
+test('HL11-10 every help picture is cut from a named phone frame, with one badge per legend line, and every picture is shown', () => {
+  const callouts: Record<string, { source: string; badges: [number, number][]; crop?: number }> = JSON.parse(src('scripts/help-callouts.json'));
+  const shots = HELP_TOPIC_KEYS.flatMap((k) => {
+    const t = HELP_TOPICS[k];
+    return [...(t.screenshot ? [t.screenshot] : []), ...t.sections.flatMap((s) => (s.shot ? [s.shot] : []))];
+  });
+  for (const shot of shots) {
+    const spec = callouts[shot.file];
+    assert.ok(spec, `${shot.file} has an entry in help-callouts.json`);
+    assert.equal(spec.badges.length, shot.legend.length, `${shot.file}: one badge per legend line`);
+    for (const [x, y] of spec.badges) assert.ok(x >= 0 && x <= 1080 && y >= 0 && y <= (spec.crop ?? 2400), `${shot.file}: badge ${x},${y} is on the frame`);
+  }
+  assert.deepEqual(Object.keys(callouts).sort(), shots.map((s) => s.file).sort(), 'no picture without a legend, no legend without a picture');
+  // 12r (#188, D146): Players · Admins is one plain list with an Order of players row; badge 2 is that row.
+  assert.equal(callouts['players-admins'].source, '21-players-admins');
+  assert.match(HELP_TOPICS['players-admins'].screenshot!.legend[1], /^\*\*Order of players\*\* opens the circle/);
+  assert.doesNotMatch(helpTopicText('add-players'), /three rows|Each row saves on its own|Done the only way/, 'D112: one Save for every row, not three rows each with its own Save');
+  assert.doesNotMatch(helpTopicText('game-log'), /Green dot = important/, 'the dots follow the colour key of utils/eventLog DOT_COLORS');
+});
+
 test('HL11-6 Why? links: the five puzzling dialogs link to their Tricky case', () => {
   assert.deepEqual(Object.keys(HELP_WHY).sort(), ['countedAgain', 'giveAwardsFirst', 'saveAwardsAnyway', 'scorecardChanged'].sort());
   assert.match(src('app/(screens)/results/index.tsx'), /<WhyLink why="giveAwardsFirst"/);
