@@ -4,8 +4,9 @@ tags: [smoke]
 # Fixture: game U (GAMEU1, supabase/seed-e2e.sql), 3 rounds saved. Seats: Sree 1, Test Alpha 2, Bravo 3,
 # Charlie 4, Delta 5, Echo 6, Foxtrot 7, Golf..Kilo 8-12 (out in round 1). Alpha..Charlie are at 80, so
 # round 4 (Sree Rummy, everyone else Drop 25) puts three out at 105; 40 is the highest still in.
-# The seed's rounds keep their dealers (Sree, Alpha, Bravo); since 057 the deal moves anticlockwise, so Alpha
-# deals round 4 and, with Alpha out, Sree deals round 5: the dealer's left is the seat after Sree.
+# The seed's rounds keep their dealers (Sree, Alpha, Bravo); since 057 (D148) the deal follows the first card:
+# Alpha got round 3's and deals round 4, Sree gets round 4's and, with Alpha..Charlie out, Foxtrot gets round 5's
+# and Sree, the first seat in above him, deals it. A re-entry sits straight after Sree, the dealer's left.
 # Sree (Nov 21): "what if there are more players, will it scroll?" — eight rows: only the list scrolls,
 # the title, the summary and Close stay in view. Two players re-enter from one sheet (it stays open);
 # a third from Standings (the second door, the same seat line). Undo takes all of it back at the end.
@@ -94,7 +95,8 @@ tags: [smoke]
     direction: UP
     timeout: 30000
 
-# First re-entry: Charlie already sits on Sree's left (the out seats between them are skipped) and keeps seat 4.
+# First re-entry: Charlie already sits straight after Sree, round 4's first card (the out seats between them are
+# skipped), and keeps seat 4.
 - tapOn:
     id: "after-reenter-00000000-0000-4000-8000-0000000000e3"
 # The opened row scrolls itself fully into view (CI #183, Pixel 4a font 1.3: Re-enter at 41 was below the
@@ -121,7 +123,7 @@ tags: [smoke]
     text: "2 out this round · 5 still in · re-entry at 42"
 
 # Second re-entry from the same sheet: Golf (out in round 1) moves from seat 8 to Sree's left, seat 2, between
-# Sree and Charlie. Sree still deals round 5 (056 keeps the dealer on a re-entry). Bravo would keep seat 3
+# Sree and Charlie. Sree still deals round 5 (neither has played a round since). Bravo would keep seat 3
 # (already on Sree's left), so Golf is the one that shows a move.
 # Golf's row is in OUT EARLIER, below Charlie's: scroll down to it.
 - scrollUntilVisible:

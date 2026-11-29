@@ -143,9 +143,11 @@ tags: [smoke]
 - assertVisible:
     id: "after-title"
     text: "Round 1 saved"
+# D148: Zed got round 1's first card and is out; Priya is due round 2's, and Sree, the first seat still in on
+# her left, deals again.
 - assertVisible:
     id: "after-next"
-    text: "Next: round 2 · Priya deals"
+    text: "Next: round 2 · Sree deals again: Zed is out"
 - assertVisible:
     id: "after-summary"
     text: "1 out this round · 3 still in · re-entry at 51"
@@ -153,9 +155,9 @@ tags: [smoke]
     id: "after-row-00000000-0000-4000-8000-000000000008"
 - assertVisible: "Out at 135"
 - takeScreenshot: 16h-pool-after-save-out
-# Re-enter opens the row in place. A new pool's Re-entry score is Highest score + 1 (PR 24): 51. The deal moves
-# anticlockwise (057): Zed, the seat before Sree, is out, so Priya deals round 2. Zed's seat 4 is already on
-# Priya's left (056: "always sit to the left side of the person that is dealing"), so he keeps it.
+# Re-enter opens the row in place. A new pool's Re-entry score is Highest score + 1 (PR 24): 51. Zed got round 1's
+# first card, so by default (D148) he keeps seat 4, straight after it. Back in, he is the first seat in on Priya's
+# left, so he deals round 2 and Priya still gets the first card ("If I rejoin, I will still have to deal").
 - tapOn:
     id: "after-reenter-00000000-0000-4000-8000-000000000008"
 - extendedWaitUntil:
@@ -164,7 +166,7 @@ tags: [smoke]
     timeout: 5000
 - assertVisible:
     id: "after-seat-line"
-    text: "Zed keeps seat 4 — already left of the dealer."
+    text: "Zed keeps seat 4, between Priya and Sree, and deals round 2."
 - assertVisible: "Re-enter at 51"
 - takeScreenshot: 16h2-pool-after-save-reenter-seat
 - tapOn:
@@ -179,7 +181,7 @@ tags: [smoke]
     text: "↺ Back in at 51 · seat 4, left of Priya"
 - assertVisible:
     id: "after-next"
-    text: "Next: round 2 · Priya deals"
+    text: "Next: round 2 · Zed deals"
 - takeScreenshot: 16h3-pool-after-save-back-in
 # Nov 18: the Round saved sheet closes with Close (Done means Home on a finished game).
 - tapOn:
