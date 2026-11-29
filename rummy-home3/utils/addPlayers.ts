@@ -24,6 +24,8 @@ export const ADD_TO_GAME = 'Add to game';
 export const ADD_TO_MY_PLAYERS = 'Add to My players';
 export const NON_PLAYING_ADMIN_BUTTON = 'Add non-playing admin';
 export const NON_PLAYING_ADMIN_NOTE = 'Someone who keeps score but does not play. Enter their Player ID (#NN). They can add and edit rounds; they get no column.';
+/** The short form on the Players · Admins row; the full note sits behind the group's ⓘ. */
+export const NON_PLAYING_ADMIN_ROW = 'Keeps score, does not play. By Player ID.';
 
 /** The big yellow circle: "N" over "TOTAL". */
 export function totalLabel(total: number): { number: string; caption: string; spoken: string } {
@@ -90,6 +92,15 @@ export function nextLabel(seatedCount: number): string {
   if (seatedCount <= 0) return 'Next · pick 2+ players';
   if (seatedCount === 1) return 'Next · pick 1 more player';
   return `Next · ${seatedCount} players`;
+}
+
+/**
+ * Batch row 12o, option A: while the keyboard is up on the players step, the picked chips take one sideways row
+ * (so the search results sit right under the search) and the bar above the keyboard holds Next alone; the two
+ * tiles and the wrapped chips come back when it closes.
+ */
+export function pickerWhileTyping(keyboardUp: boolean): { stripOneRow: boolean; barTiles: boolean } {
+  return { stripOneRow: keyboardUp, barTiles: !keyboardUp };
 }
 
 /** D108: the dismissible card at the top of My players, the two ways to add someone. */
