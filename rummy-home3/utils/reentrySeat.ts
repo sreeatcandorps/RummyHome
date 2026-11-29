@@ -1,5 +1,5 @@
 import type { Game } from '@/types/game';
-import { neighboursIn, planReentry, ReentryPlan } from '@/utils/dealerRotation';
+import { dealerForRound, lastFirstCard, neighboursIn, nextDealer, planReentry, ReentryPlan, rotationFor } from '@/utils/dealerRotation';
 import { playedRounds } from '@/utils/editRound';
 import { playersOut } from '@/utils/pool';
 
@@ -9,25 +9,18 @@ import { playersOut } from '@/utils/pool';
  * people … the admin can move the players around". Same sentence shape as Add players (`joinSeatNotice`).
  */
 
-type SeatGame = Pick<Game, 'players' | 'poolSeats' | 'dealerIds' | 'nextDealerOverride' | 'scores'>;
+type SeatGame = Pick<Game, 'players' | 'poolSeats' | 'dealerIds' | 'nextDealerOverride' | 'scores' | 'joinedRounds'>;
 
-/** The deal as the server sees it: seat order, who dealt, who is out, the Dealer-sheet override. */
-export const reentryTable = (game: SeatGame) => ({
-  players: game.players,
-  dealerIds: game.dealerIds,
-  outIds: new Set(playersOut(game)),
-  nextDealerOverride: game.nextDealerOverride ?? null,
-});
+/** The deal as the server sees it: seat order, who dealt, who played each round, who is out, the Dealer-sheet override. */
+export const reentryTable = (game: SeatGame) => rotationFor(game, new Set(playersOut(game)));
 
 /** `planReentry` for a loaded game; `seat` is 0-based. */
 export const planGameReentry = (game: SeatGame, playerId: string, seat?: number): ReentryPlan =>
   planReentry(reentryTable(game), playedRounds(game.scores), playerId, seat);
 
-/** "Sit on that person's left" (a tap on a name in the strip): the seat they hold now, once he is out of his; seat 1 → the last seat. */
+/** "Sit on that person's left" (a tap on a name in the strip): the seat straight after theirs, once he is out of his (057). */
 export function seatLeftOf(players: readonly string[], playerId: string, otherId: string): number {
-  const rest = players.filter((id) => id !== playerId);
-  const at = rest.indexOf(otherId);
-  return at > 0 ? at : rest.length;
+  return players.filter((id) => id !== playerId).indexOf(otherId) + 1;
 }
 
 /** First names, unless two players at the table share one: then the full name for those two (v17: three "Player"s). */
@@ -47,6 +40,7 @@ const afterOf = (plan: ReentryPlan, playerId: string, outIds: ReadonlySet<string
 /**
  * Line 1 of the opened row: "Harish sits at seat 3, between Anil and Priya — left of the dealer."
  * Neighbours are the seats still in. Already there: "Harish keeps seat 4 — already left of the dealer."
+ * 057 (D148): when the seat before his is out he deals: "Sunil keeps seat 3 and deals round 5."
  */
 export function reentrySeatLine(plan: ReentryPlan, playerId: string, outIds: ReadonlySet<string>, name: (id: string) => string): string {
   const who = name(playerId);
@@ -55,32 +49,55 @@ export function reentrySeatLine(plan: ReentryPlan, playerId: string, outIds: Rea
   const { before, after } = afterOf(plan, playerId, outIds);
   const verb = plan.seat === plan.from ? 'keeps' : 'sits at';
   const between = before && after && before !== after ? `, between ${name(before)} and ${name(after)}` : '';
+  if (plan.dealer === playerId) return `${who} ${verb} seat ${seat}${between}${between ? ',' : ''} and deals round ${plan.round}.`;
   return `${who} ${verb} seat ${seat}${between}${plan.dealersLeft ? ' — left of the dealer' : ''}.`;
 }
 
-/** The grey line under the strip when he sits on the dealer's left. */
+const dealsAtDefault = (plan: ReentryPlan, playerId: string) => plan.dealer === playerId && plan.seat === plan.defaultSeat;
+
+/** The grey line under the strip when he sits on the dealer's left: cards last this round, and he deals last (057). */
 export function reentrySeatHint(plan: ReentryPlan, playerId: string, outIds: ReadonlySet<string>, score: number, name: (id: string) => string): string | null {
+  if (dealsAtDefault(plan, playerId)) {
+    const opens = plan.opens && plan.opens !== playerId ? `; ${name(plan.opens)} gets the first card` : '';
+    return `${name(playerId)} comes back at ${score} and deals round ${plan.round}${opens}. Tap a name to sit on that person's left instead.`;
+  }
   if (!plan.dealersLeft || !plan.dealer) return null;
-  const { before } = afterOf(plan, playerId, outIds);
-  const after = before && before !== plan.dealer ? `, after ${name(before)}` : '';
-  return `${name(playerId)} comes back at ${score}, opens round ${plan.round} and deals last${after}. Tap a name to sit on that person's left instead.`;
+  const { after } = afterOf(plan, playerId, outIds);
+  const dealsAfter = after && after !== plan.dealer ? `, after ${name(after)}` : '';
+  return `${name(playerId)} comes back at ${score}, gets cards last in round ${plan.round} and deals last${dealsAfter}. Tap a name to sit on that person's left instead.`;
 }
 
 /** The brass warning for any other seat: what changes, never a refusal (D50). */
 export function reentrySeatWarning(plan: ReentryPlan, playerId: string, name: (id: string) => string): string | null {
-  if (plan.dealersLeft || !plan.dealer) return null;
+  if (plan.dealersLeft || !plan.dealer || dealsAtDefault(plan, playerId)) return null;
   const opens = plan.opens ? `${name(plan.opens)} opens round ${plan.round}` : null;
-  const deals = plan.firstDeal ? `${name(playerId)} deals round ${plan.firstDeal}` : null;
-  const parts = [opens, deals].filter(Boolean).join(', ');
+  const himFirst = plan.opens === playerId;
+  const deals = plan.firstDeal ? `${himFirst ? '' : `${name(playerId)} `}deals round ${plan.firstDeal}` : null;
+  const parts = himFirst && opens && deals ? `${opens} and ${deals}` : [opens, deals].filter(Boolean).join(', ');
   return `Not the dealer's left${parts ? `: ${parts}` : ''}.`;
 }
 
-/** The row once he is back: "↺ Back in at 96 · seat 3, left of Priya". */
+/** The row once he is back: "↺ Back in at 96 · seat 3, left of Priya" (Priya is the seat before his still in). */
 export function backInLine(game: SeatGame, playerId: string, name: (id: string) => string): string {
   const seat = game.poolSeats?.[playerId];
-  const { after } = neighboursIn({ players: game.players, outIds: new Set(playersOut(game)) }, playerId);
-  const where = `seat ${game.players.indexOf(playerId) + 1}${after ? `, left of ${name(after)}` : ''}`;
+  const { before } = neighboursIn({ players: game.players, outIds: new Set(playersOut(game)) }, playerId);
+  const where = `seat ${game.players.indexOf(playerId) + 1}${before ? `, left of ${name(before)}` : ''}`;
   return `↺ Back in at ${seat?.reentryScore ?? '?'} · ${where}`;
+}
+
+/**
+ * The Round saved "next" line: "Next: round 3 · Kiran deals". 057 (D148): when the player due to deal
+ * (last round's first card) is out, the next one on his left deals, maybe again: "Next: round 3 · Meena
+ * deals again: Kiran is out".
+ */
+export function nextDealLine(game: SeatGame, name: (id: string) => string): string {
+  const table = reentryTable(game);
+  const rounds = playedRounds(game.scores);
+  const dealer = nextDealer(table, rounds);
+  if (!dealer) return `Next: round ${rounds + 1}`;
+  const due = lastFirstCard(table, rounds);
+  const again = rounds > 0 && dealer === dealerForRound(table, rounds - 1) && due && due !== dealer && table.outIds?.has(due);
+  return `Next: round ${rounds + 1} · ${name(dealer)} deals${again ? ` again: ${name(due)} is out` : ''}`;
 }
 
 /** The Round saved summary line: "2 out this round · 3 still in · re-entry at 96" (no re-entry part when re-entries are off). */

@@ -4,8 +4,8 @@ import { Chip, Dialog, Portal, RadioButton, Text } from 'react-native-paper';
 import { Button } from '@/components/ui/AppButton';
 import { spacing, useAppTheme } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import type { DealerOverride } from '@/types/game';
-import { DealerChange, rotationOf } from '@/utils/dealerRotation';
+import type { DealerOverride, Game } from '@/types/game';
+import { DealerChange, Entered, rotationOf } from '@/utils/dealerRotation';
 import {
   cardSays,
   consequenceLine,
@@ -35,12 +35,15 @@ export type DealerSheetPlayer = {
  * 1 which round (1 … N, Next), 2 who really deals, 3 follow from here or this round only — with the
  * next round's consequence written out before Done. Scores never change; the server logs every change.
  */
-export function DealerSheet({ visible, players, dealerIds, nextDealerOverride, roundCount, initialRound, onDismiss, onSave }: {
+export function DealerSheet({ visible, players, dealerIds, nextDealerOverride, scores, entered, roundCount, initialRound, onDismiss, onSave }: {
   visible: boolean;
   /** Seated players in today's order. */
   players: DealerSheetPlayer[];
   dealerIds?: (string | null | undefined)[] | null;
   nextDealerOverride?: DealerOverride | null;
+  /** Who played each round (057, D148): the score columns and the join / re-entry rounds. */
+  scores?: Game['scores'];
+  entered?: Record<string, Entered>;
   roundCount: number;
   /** The round the sheet opens on; default the round being played. */
   initialRound?: number;
@@ -64,6 +67,8 @@ export function DealerSheet({ visible, players, dealerIds, nextDealerOverride, r
     players: players.map((player) => player.id),
     dealerIds,
     nextDealerOverride,
+    scores,
+    entered,
     outIds: new Set(players.filter((player) => player.outRound != null && player.outRound < forRound).map((player) => player.id)),
   });
   const game = gameFor(round);
