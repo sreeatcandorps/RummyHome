@@ -242,10 +242,11 @@ tags: [smoke]
     timeout: 10000
 - tapOn:
     id: "after-done"
+# Stand the tablet up before looking for the title: its PORTRAIT is sideways, where the scorecard is the table alone.
+- runFlow: ../lib/stand-upright.yaml
 - extendedWaitUntil:
     visible: "Scorecard( · .*)?"
     timeout: 15000
-- runFlow: ../lib/stand-upright.yaml
 - assertVisible:
     id: "score-header-initials-2"
     text: "TG"
