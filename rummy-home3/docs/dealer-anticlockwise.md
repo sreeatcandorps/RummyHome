@@ -1,6 +1,6 @@
 # The dealer moves anticlockwise (Q63, Sree Nov 27 2026)
 
-Status: **built on branch `cursor/dealer-anticlockwise-f877`; migration 057 written, not applied anywhere. On hold: Sree reopened the newcomer's seat (Q65, §4b).** Live
+Status: **built on branch `cursor/dealer-anticlockwise-f877`; migration 057 written, not applied anywhere. On hold: Sree's seating rule (D148, §4b) changes 057 before it merges.** Live
 gets 057 only on Sree's separate yes to it, from merged `main`, after the local-DB CI suite passed (AGENTS.md).
 
 ## 1. Sree's words and how we read them
@@ -99,33 +99,73 @@ would be Tara; the round being played is pinned to Kiran with the Dealer-sheet o
 On the circle the newcomer used to appear between the dealer and the top (§11.2 item 3); now he appears one disc
 clockwise from the dealer (with seat 1 dealing, between Ravi and Priya, below Ravi on the right).
 
-## 4b. Q65 reopened: where does the newcomer sit? (for the talk with Sree)
+## 4b. Where a newcomer sits: Sree's rule (Nov 28, Q65 → D148)
 
-Sree (Nov 28, 7:44 PM PT, verbatim), answering Q65: "No, let's talk about where the newcomer sits"
+Sree (Nov 28, 7:44 PM PT, verbatim), first: "No, let's talk about where the newcomer sits". Then:
 
-![The same five players, Kiran dealing the next round; Tara joins in seat A or seat B](seating-order-mockups/q65-newcomer-seat.png)
+> "Okay, usually what decides where a person sits is more about who's supposed to get the open card. Whoever gets
+> dealt first shouldn't change. That should be the main theme, no matter what. Everybody gets a fair chance at
+> getting the cards first. Whoever deals to the right is the person that gets the first cards, the first chance to
+> play. That is the most important guiding principle in this game. […] Anytime a new player comes in, he comes and
+> sits to the left of the new dealer. This is the basic case, but there can be a case where, let's say, the person
+> that was dealing quits the game. He's supposed to deal, but he quit. What happens is the person to the left is
+> going to be the new dealer now. […] where that dealer, whoever was supposed to deal, is gone, this new guy comes
+> in, and he takes that seat and starts dealing. […] only one person's left. Let's say he already had his open card,
+> […] If I rejoin, I will still have to deal […] When you rejoin, you're not supposed to get an open, and you can't
+> get the first card, so you have to sit down and deal. […] Whoever is rejoining will have the lesser preference for
+> who gets the open card. Whoever is already in the game gets a higher preference, but the most important thing is
+> whoever is supposed to get the actual open card based on whoever is left in the game. […] Whoever is supposed to
+> get his open card should never be skipped."
 
-Kiran deals the next round; the cards go anticlockwise, so Sunil gets the first card and deals after Kiran.
-Only one rule moves with this answer, the newcomer's default seat; the dealer moving anticlockwise (D142) does not.
+### The rules, as we would write them
 
-| | Where Tara sits | Her first round | When she deals | Everyone else |
-| --- | --- | --- | --- | --- |
-| **A** (built in #189) | on the dealer's **left** hand, one seat clockwise | gets her cards last | last, after all five have dealt (round 8) | nobody's turn moves |
-| **B** (054's seat) | on the dealer's **right** hand, between Kiran and Sunil | gets the first card (opens) | next (round 4) | everyone deals one round later |
-| **C** | where she actually sat down: the app asks "Sits on whose left?", with A picked | as A, or wherever she sat | depends on the seat | depends on the seat |
+1. **The first card is the turn that matters.** It goes round anticlockwise, one player at a time, among the players
+   still in. Nobody's turn for it is ever skipped. A shrinking table can give someone an extra one; it never costs
+   anyone one (D58's principle, restated).
+2. **Who gets it next round:** the next player still in, anticlockwise from whoever got it this round. Only players
+   who played this round count. A newcomer or a player coming back is not counted until he has played one round.
+3. **Who deals:** the first player still in on that person's left. Normally that is whoever got the first card last
+   round ("whoever gets the open card gets to deal", D142). If that player is out, the next one on his left deals,
+   even if he dealt last round too.
+4. **A newcomer sits on the left of the player who got this round's first card** (the "new dealer"). If that player
+   is still in, he deals and the newcomer gets his cards last. If he is out, the newcomer is now the first player on
+   the next first card's left, so the newcomer deals (rule 3).
+5. **A pool player coming back in** sits by rule 4 by default. The group can still tap another seat or keep his old
+   one, with a warning rather than a refusal (D50, D139). Whatever the seat, rule 2 means he never gets the first card
+   in his first round back.
+6. **Unchanged:** played rounds keep their dealers; the Dealer sheet still overrides ("this round only" / "follow from
+   here"); before round 1 a newcomer takes the last seat.
 
-The same question covers a pool player coming back in (D139). The Round saved sheet already lets the group tap a
-name or keep his old seat, so for him only the default changes. Adding players has no seat choice today; C would
-add one tap there.
+### Four cases, five players
 
-Questions for the talk:
+Seats Ravi 1, Priya 2, Sunil 3, Kiran 4, Meena 5 (Meena at the top). Round 1: Ravi deals, Meena gets the first card.
+Round 2: Meena deals, Kiran gets the first card.
 
-1. At your table, when someone new pulls up a chair, where does he sit: next to the dealer, or wherever there is room?
-2. Should he get the next round's first card and deal right away (B), or wait his turn (A)?
-3. Should a player coming back in follow the same rule, or go back to his old seat?
+| Case after round 2 | Rule says, round 3 | Live app today (052 / 054 / 056; the dealer moves clockwise) | #189 as built (057) |
+| --- | --- | --- | --- |
+| **1. Tara joins** | Tara sits on Kiran's left. Kiran deals, Sunil gets the first card, Tara gets hers last. | Tara sits on the dealer's right and gets the first card ✗ | ✓ same |
+| **2. Kiran is out** (pool) | Sunil is due the first card; Kiran is out, so Meena, next on his left, deals again. | nobody loses a first card ✓ (but the dealer moves clockwise) | Sunil deals, Priya gets the first card: Sunil loses his ✗ |
+| **3. Kiran is out and Tara joins** | Tara sits in Kiran's place, on his left, and deals; Sunil gets the first card. | Tara gets the first card ✗ | Sunil deals, Tara sits on his left and gets cards last; Sunil loses his first card ✗ |
+| **4. Only Priya is left; she just got the first card; Sunil comes back** | Priya gets the first card again; Sunil deals. | Sunil sits on the dealer's right and can get the first card ✗ | Priya deals, Sunil gets the first card ✗ |
 
-Whatever he picks is a small change to `add_seated_player` / `reenter_player` in 057, `utils/dealerRotation.ts`
-(`planJoin`, `planReentry`) and the copy. Nothing merges until then.
+### What has to change (all inside #189; 057 is applied nowhere yet, so it is edited, not a new migration)
+
+- **Server, 057:**
+  - `next_in_rotation` / `save_round` work from the first card, not the last dealer. Last round's first card is the
+    seat before its dealer among the players in for that round. The next first card is the next seat still in
+    before that, counting only players who played that round. The dealer is the first seat still in after it.
+  - `add_seated_player` and `reenter_player`'s default seat: on the left of the player who got last round's first
+    card, whether or not he is still in. Before round 1, unchanged.
+- **App:** the same rule in `utils/dealerRotation.ts` (`dealsAfter` becomes "first card after" plus "dealer for",
+  and `planJoin` / `planReentry` move with it), `utils/reentrySeat.ts` (the line can say "Tara deals round 3"), and
+  `utils/addPlayers.ts`'s join notice.
+- **Copy:** Help › Order of players and "Who deals first?", plus the Round saved line ("Meena deals again: Kiran is
+  out").
+- **Tests:**
+  - pgTAP 46 and the unit tests get cases 1–4.
+  - Maestro `smoke/16`: Zed out after round 1, so Sree deals round 2 again and Priya gets the first card.
+  - `smoke/16b`'s re-entry seats are re-checked against the rule.
+- Nothing else changes: no new screens, no signature changes, so old APKs keep working as §5 says.
 
 ## 5. Old APKs
 
