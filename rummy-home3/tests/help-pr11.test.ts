@@ -312,6 +312,13 @@ test('HL11-10 every help picture is cut from a named phone frame, with one badge
   assert.match(HELP_TOPICS['players-admins'].screenshot!.legend[1], /^\*\*Order of players\*\* opens the circle/);
   assert.doesNotMatch(helpTopicText('add-players'), /three rows|Each row saves on its own|Done the only way/, 'D112: one Save for every row, not three rows each with its own Save');
   assert.doesNotMatch(helpTopicText('game-log'), /Green dot = important/, 'the dots follow the colour key of utils/eventLog DOT_COLORS');
+  // 12p: Help › New game › Order of players has the circle as its own picture, like Find in database (D98).
+  const order = HELP_TOPICS['new-game'].sections.find((s) => s.title === 'Order of players')!;
+  assert.equal(order.shot?.file, 'order-of-players');
+  assert.equal(callouts['order-of-players'].source, '19d-order-everyone-numbered', 'four players, everyone numbered, the Dealer tag');
+  assert.ok(fs.existsSync(path.join(root, 'assets/help/order-of-players.png')));
+  assert.match(src('assets/help/index.ts'), /'order-of-players': require\('\.\/order-of-players\.png'\)/);
+  assert.equal(order.watch, 'seating', 'Watch how stays under the picture');
 });
 
 test('HL11-6 Why? links: the five puzzling dialogs link to their Tricky case', () => {

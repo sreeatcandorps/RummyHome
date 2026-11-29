@@ -199,6 +199,14 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
           'Mid-game, admins open the same screen from the scorecard ⋮ › **Order of players**. It opens as a full page, prefilled, with **Dealer** on whoever deals next; **Done** saves it, the Log records it, played rounds keep their dealer and the next deal follows the new order.',
           'Someone joins mid-game: they sit to the dealer\'s left, so they deal last. The dealer still deals this round, and nobody else\'s turn moves. Move them from Order of players if the table sat them elsewhere. A pool player who is out keeps the seat; the deal and the open card skip it.',
         ],
+        shot: {
+          file: 'order-of-players',
+          legend: [
+            'The highest card sits at the top, with the highest seat number. The next tap sits to its left, and so on round.',
+            '**Seat 1**, one step right of the top, is the last tap. It deals round 1 and is marked **Dealer**.',
+            'The middle says who deals round 1. Tap anyone to move them; **Show me** plays the three steps.',
+          ],
+        },
       },
       {
         title: 'Co-admin and Start',

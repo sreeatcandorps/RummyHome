@@ -15,5 +15,6 @@
   "settings": {"source": "07d-settings-points-defaults", "badges": [[1000, 360], [1000, 715], [1000, 1375]]},
   "players-admins": {"source": "21-players-admins", "badges": [[440, 495], [560, 1070], [1035, 465], [735, 1365], [110, 2168]]},
   "hidden-deleted": {"source": "21b-hidden-deleted", "badges": [[1010, 480], [1010, 920], [1010, 1760], [1010, 2080]]},
-  "sign-in": {"source": "21c-sign-in", "badges": [[1000, 860], [560, 1075], [800, 1560], [880, 1765]]}
+  "sign-in": {"source": "21c-sign-in", "badges": [[1000, 860], [560, 1075], [800, 1560], [880, 1765]]},
+  "order-of-players": {"source": "19d-order-everyone-numbered", "crop": 1760, "badges": [[640, 330], [960, 820], [712, 1008]]}
 }
