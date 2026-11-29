@@ -642,7 +642,9 @@ jobs:
           target: ${{ matrix.target }}
           profile: ${{ matrix.profile }}
           force-avd-creation: false
-          emulator-options: -no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # API 30 boots cold: its cached snapshot restores on another runner with no input service, and the
+          # action's first `input keyevent 82` fails before a flow runs (both Pixel 4a shards, Nov 29). Cold is ~30 s.
+          emulator-options: ${{ matrix.api == 30 && '-no-snapshot-load ' || '' }}-no-snapshot-save -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           # The action runs each script line in its own shell, so the whole suite lives in one script.
           script: ci/ui/run-suite.sh "$SUITE" ci/out/apk/app-release.apk
