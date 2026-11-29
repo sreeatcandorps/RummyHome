@@ -178,8 +178,7 @@ test('12j (b): the help names only the roles the screen shows (Creator, Admin; n
   const topic = HELP_TOPICS['players-admins'];
   const text = [...topic.needToKnow, ...(topic.screenshot?.legend ?? [])].join('\n');
   assert.doesNotMatch(text, /Player, View only|\(Creator, Admin, Player/);
-  assert.match(text, /\*\*Playing\*\*, \*\*Admins not playing\*\* and \*\*Watching\*\*/);
-  assert.match(text, /A \*\*Creator\*\* tag marks who started the game; creators and admins also see an \*\*Admin\*\* tag/);
+  assert.match(text, /one grey line: the Player ID, then Creator or Admin/);
   assert.equal(visibleRoleTag('Player', true), null, 'the screen never tags a plain player');
   assert.equal(visibleRoleTag('View only', true), null);
 });
