@@ -746,6 +746,14 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
   The claim RPCs stay on the server so links already sent still open until they expire. Link to Player ID (025)
   is now the one way to move an initials player's games to an account. D70's seat change becomes migration 054.
 
+### 2026-11-29 — The dealer moves anticlockwise (057 merged, D150); the Pixel 4a boots cold in CI
+- #189 merged on Sree's yes (`8d9e9aac`): after each round the dealer moves anticlockwise, like the cards, under the
+  D148 rule (nobody's first card is skipped). Server `dealer_after_round` and app `dealerAfterRound` agree; a Points
+  join round is stored in `game_players.reentered_round`. Same function signatures, so older app builds keep working.
+  Build Bot applies migration 057 from that `main` to live, with before / after checks (D145, D150); staging follows.
+- CI (#192): the API 30 Pixel 4a row boots cold (`-no-snapshot-load`); its cached snapshot restored on a new runner
+  without Android's input service and failed before any flow ran. Other rows keep their snapshots.
+
 ### 2026-11-28 — Seating follows the first card (D148); #187 and #188 merged
 - Sree's rule for where players sit and who deals (D148): nobody's turn for the first card is ever skipped; the
   dealer is the first player still in on that person's left (so he can deal twice running when the due dealer is
