@@ -9,7 +9,7 @@
   "game-log": {"source": "04d-game-log-round-3", "badges": [[1000, 210], [60, 520], [1000, 930]]},
   "results": {"source": "06-results-picker", "badges": [[1000, 470], [980, 1030], [1010, 1705], [1020, 1830]]},
   "my-players": {"source": "08-my-players", "badges": [[600, 805], [560, 1010], [1030, 1015], [1020, 1835], [60, 1835]]},
-  "add-players": {"source": "09b-add-new-players", "badges": [[60, 425], [60, 715], [540, 2065]]},
+  "add-players": {"source": "30-add-typing-save-bar", "crop": 1500, "badges": [[60, 455], [720, 530], [1010, 1320]]},
   "find-in-database": {"source": "31c-player-id-result", "crop": 1180, "badges": [[1035, 255], [1000, 590], [500, 858], [820, 1076]]},
   "me": {"source": "07-profile", "badges": [[1010, 588], [1010, 1209], [1010, 1673]]},
   "settings": {"source": "07d-settings-points-defaults", "badges": [[1000, 360], [1000, 715], [1000, 1375]]},

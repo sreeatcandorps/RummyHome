@@ -782,17 +782,17 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     icon: 'account-search-outline',
     purpose: 'New people by initials, or registered players from the database.',
     needToKnow: [
-      '**Add by initials**: three rows at a time. Cell 1 takes one letter and jumps on; cell 2 takes one or two letters or digits. The initials are the player\u2019s name for now.',
-      'Each row saves on its own. Saved players show as [Unregistered] until they sign up. There is no delete here; remove a player from the previous screen. Tap **Done** to go back; nothing else closes this screen.',
+      '**Add by initials**: one letter per box, first name then last name. The cursor moves on by itself, and a new row appears when the last one fills. The initials are the player\u2019s name for now.',
+      '**Save** (on the bar or the keyboard) saves every row with both letters at once. Then you see who was saved, each with **Edit** and **Remove**, and **Done** goes back. Saved players show as [Unregistered] until they sign up.',
       '**Find in database**: registered players only, by Player ID. Ask them for it (it is on their Profile), type the number and tap **Search**. Names, initials and emails are never searched.',
       '**Add to My players** adds the person to your list (it does not seat them). From New game, **Add to game** seats the person in this game and adds them to My players at the same time.',
     ],
     screenshot: {
       file: 'add-players',
       legend: [
-        'Add by initials: three rows, two cells each; **Save** on a row keeps it.',
-        'A saved row shows the letters the app picked; tap to change them.',
-        '**Done** goes back; rows you saved are already in. Find in database is the other way in: search by Player ID.',
+        'One letter per box: first name, then last name. The cursor moves on by itself; a new row appears when the last one fills.',
+        'Beside each row, who it will be: a new player, or the person in My players who already has those letters.',
+        '**Save** saves every row with both letters; a row with one letter waits. Then **Edit**, **Remove** and **Done** on the list of who was saved.',
       ],
     },
     sections: [
@@ -822,7 +822,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     ],
     tricky: [
       { id: 'not-found', q: 'Find in database finds nobody.', a: 'The number is wrong, or they have no account yet. Check the number with them, or use **Add by initials**; **Link to Player ID** later moves the scores to their account.' },
-      { id: 'done-only', q: 'Why is Done the only way out?', a: 'Every row saves on its own as you type, so there is nothing to cancel. Done just goes back.' },
+      { id: 'back-without-save', q: 'What if I go back without saving?', a: 'You are asked once: save the typed players, or discard them. A row with only one letter is left out.' },
     ],
     alsoSee: ['my-players', 'new-game', 'players-admins'],
     aliases: ['add by initials', 'find in database', 'find player', 'player id'],
