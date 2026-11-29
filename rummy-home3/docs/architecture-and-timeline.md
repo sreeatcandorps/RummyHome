@@ -746,6 +746,15 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
   The claim RPCs stay on the server so links already sent still open until they expire. Link to Player ID (025)
   is now the one way to move an initials player's games to an account. D70's seat change becomes migration 054.
 
+### 2026-11-28 — Seating follows the first card (D148); #187 and #188 merged
+- Sree's rule for where players sit and who deals (D148): nobody's turn for the first card is ever skipped; the
+  dealer is the first player still in on that person's left (so he can deal twice running when the due dealer is
+  out); a newcomer sits on the left of whoever got last round's first card; a player coming back never gets the
+  first card in his first round back. Migration 057 (#189, still applied nowhere) was reworked in place to it; a
+  Points newcomer's join round is now stored the way pool late joins already were. Merges on Sree's word (D149).
+- #187 (small batch 5) and #188 (Players · Admins as one list) merged on Sree's yes.
+- CI: the Nov 28 nightly was red on the tablet row only (smoke/16b, #191); fixed in #192.
+
 ### 2026-11-27 — 056 on live; one layout for every phone; the APK waits for everything not crazy hard
 - Migration 056 (the re-entry seat on the dealer's left) applied to live on Sree's yes after #183 merged; #175 (the
   awards chips) merged. Live and staging now both run 053–056.
