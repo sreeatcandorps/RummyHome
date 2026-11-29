@@ -1,6 +1,6 @@
 # The dealer moves anticlockwise (Q63, Sree Nov 27 2026)
 
-Status: **built on branch `cursor/dealer-anticlockwise-f877`; migration 057 written, not applied anywhere.** Live
+Status: **built on branch `cursor/dealer-anticlockwise-f877`; migration 057 written, not applied anywhere. On hold: Sree reopened the newcomer's seat (Q65, §4b).** Live
 gets 057 only on Sree's separate yes to it, from merged `main`, after the local-DB CI suite passed (AGENTS.md).
 
 ## 1. Sree's words and how we read them
@@ -98,6 +98,34 @@ would be Tara; the round being played is pinned to Kiran with the Dealer-sheet o
 
 On the circle the newcomer used to appear between the dealer and the top (§11.2 item 3); now he appears one disc
 clockwise from the dealer (with seat 1 dealing, between Ravi and Priya, below Ravi on the right).
+
+## 4b. Q65 reopened: where does the newcomer sit? (for the talk with Sree)
+
+Sree (Nov 28, 7:44 PM PT, verbatim), answering Q65: "No, let's talk about where the newcomer sits"
+
+![The same five players, Kiran dealing the next round; Tara joins in seat A or seat B](seating-order-mockups/q65-newcomer-seat.png)
+
+Kiran deals the next round; the cards go anticlockwise, so Sunil gets the first card and deals after Kiran.
+Only one rule moves with this answer, the newcomer's default seat; the dealer moving anticlockwise (D142) does not.
+
+| | Where Tara sits | Her first round | When she deals | Everyone else |
+| --- | --- | --- | --- | --- |
+| **A** (built in #189) | on the dealer's **left** hand, one seat clockwise | gets her cards last | last, after all five have dealt (round 8) | nobody's turn moves |
+| **B** (054's seat) | on the dealer's **right** hand, between Kiran and Sunil | gets the first card (opens) | next (round 4) | everyone deals one round later |
+| **C** | where she actually sat down: the app asks "Sits on whose left?", with A picked | as A, or wherever she sat | depends on the seat | depends on the seat |
+
+The same question covers a pool player coming back in (D139). The Round saved sheet already lets the group tap a
+name or keep his old seat, so for him only the default changes. Adding players has no seat choice today; C would
+add one tap there.
+
+Questions for the talk:
+
+1. At your table, when someone new pulls up a chair, where does he sit: next to the dealer, or wherever there is room?
+2. Should he get the next round's first card and deal right away (B), or wait his turn (A)?
+3. Should a player coming back in follow the same rule, or go back to his old seat?
+
+Whatever he picks is a small change to `add_seated_player` / `reenter_player` in 057, `utils/dealerRotation.ts`
+(`planJoin`, `planReentry`) and the copy. Nothing merges until then.
 
 ## 5. Old APKs
 
