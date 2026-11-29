@@ -6,7 +6,7 @@
   "add-round": {"source": "04-add-round-empty", "badges": [[1000, 350], [60, 1405], [60, 1630], [60, 2025], [1030, 125]]},
   "final-scores": {"source": "05c-final-screen", "badges": [[60, 760], [1000, 1240], [490, 2085]]},
   "awards": {"source": "16m-awards-split-evenly-picked", "badges": [[1025, 815], [60, 1305], [1000, 2065]]},
-  "game-log": {"source": "04d-game-log-round-3", "badges": [[1000, 210], [60, 520], [1000, 930]]},
+  "game-log": {"source": "70b-game-log-edit-expanded", "badges": [[590, 355], [1000, 570], [560, 1110]]},
   "results": {"source": "06-results-picker", "badges": [[1000, 470], [980, 1030], [1010, 1705], [1020, 1830]]},
   "my-players": {"source": "08-my-players", "badges": [[600, 805], [560, 1010], [1030, 1015], [1020, 1835], [60, 1835]]},
   "add-players": {"source": "30-add-typing-save-bar", "crop": 1500, "badges": [[60, 455], [720, 530], [1010, 1320]]},

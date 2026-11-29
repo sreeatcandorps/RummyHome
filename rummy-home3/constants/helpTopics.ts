@@ -588,7 +588,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     ],
     screenshot: {
       file: 'game-log',
-      legend: ['**All / Important** filter.', 'One row per change: who, when, what. Green dot = important.', 'An edited round opens to show before and after.'],
+      legend: ['**All / Important** filter.', 'One row per change: who, when, what. The dot: red = taken away, amber = edited, blue = people, green = created or completed, grey = routine.', 'An edited round opens to show before and after.'],
     },
     sections: [
       {
