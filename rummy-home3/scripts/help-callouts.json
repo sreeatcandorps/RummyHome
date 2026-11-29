@@ -13,7 +13,7 @@
   "find-in-database": {"source": "31c-player-id-result", "crop": 1180, "badges": [[1035, 255], [1000, 590], [500, 858], [820, 1076]]},
   "me": {"source": "07-profile", "badges": [[1010, 588], [1010, 1209], [1010, 1673]]},
   "settings": {"source": "07d-settings-points-defaults", "badges": [[1000, 300], [1000, 630], [1000, 1580]]},
-  "players-admins": {"source": "21-players-admins", "badges": [[590, 558], [738, 445], [1020, 520], [110, 1345], [110, 2168]]},
+  "players-admins": {"source": "21-players-admins", "badges": [[440, 495], [560, 1070], [1035, 465], [735, 1365], [110, 2168]]},
   "hidden-deleted": {"source": "21b-hidden-deleted", "badges": [[1010, 480], [1010, 920], [1010, 1760], [1010, 2080]]},
   "sign-in": {"source": "21c-sign-in", "badges": [[1000, 715], [1000, 995], [900, 1352], [1000, 1660]]}
 }
