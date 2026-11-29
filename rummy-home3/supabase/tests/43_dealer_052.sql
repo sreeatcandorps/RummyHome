@@ -142,7 +142,7 @@ select tests.logout();
 select is(public.dealer_rotation(:W, 2), array[:A, :B, :C]::uuid[], 'B was at the table for round 2');
 select is(public.dealer_rotation(:W, 3), array[:A, :C]::uuid[], 'and is skipped from round 3');
 select tests.login(:A);
-select is(pg_temp.tests_ini(:W, public.current_dealer(:W)), 'AX', 'round 3: C dealt round 2 and B (the seat before C) is out, so A');
+select is(pg_temp.tests_ini(:W, public.current_dealer(:W)), 'CX', 'round 3: B got round 2''s first card and is out, so A gets round 3''s and C, next on his left, deals again (057, D148)');
 select throws_like(
   $$ select public.set_round_dealer('10000000-0000-4000-8000-0000000000d2', 3, '00000000-0000-4000-8000-000000000002', true) $$,
   '%not at the table for round 3%', 'an out player cannot be named dealer');

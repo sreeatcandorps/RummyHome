@@ -1,22 +1,35 @@
--- 057 — The dealer moves anticlockwise, like the cards (Q63). Sree, Nov 27: "the dealer always moves
--- counterclockwise. It's always counterclockwise because whoever gets the open card gets to deal, and then when
--- he deals, he's also dealing counterclockwise." Replaces D58's "the deal moves up one seat" (052): after each
--- round the deal passes to the seat BEFORE the last dealer that is still in (seat 1 → seat N → N−1 …), the player
--- who got that round's first open card. The open card itself is unchanged (the seat before the dealer).
--- docs/dealer-anticlockwise.md has the before/after table and the reasoning for section D.
+-- 057 — The deal follows the first card (Q63 → D142, Q65 → D148). Sree, Nov 27: "the dealer always moves
+-- counterclockwise … whoever gets the open card gets to deal". Sree, Nov 28: "Whoever gets dealt first shouldn't
+-- change … Anytime a new player comes in, he comes and sits to the left of the new dealer … the person that was
+-- dealing quits … the person to the left is going to be the new dealer … When you rejoin, you're not supposed to
+-- get an open … Whoever is supposed to get his open card should never be skipped."
+-- Replaces D58's "the deal moves up one seat" (052) and the joins / re-entries of 054 / 056.
+-- docs/dealer-anticlockwise.md §4b has the six rules and the four cases; this is how they are built.
 --
--- A. round_rule_dealer(rotation, round): the dealer of a round when no earlier dealer is known (round 1 → seat 1,
---    round 2 → the last seat, …); used where 031 had v_players[((round - 1) % n) + 1].
--- B. next_in_rotation: the seat before p_after; p_after out or gone → the next seat DOWN still in, wrapping to the
---    highest. current_dealer and set_round_dealer call it and are unchanged.
--- C. save_round (052 body) and set_seating_order (044 body): only their dealer lines change.
--- D. "The dealer's left" (D70 joins, D139 re-entries) stays the seat that deals last and leaves everyone else's turn
---    where it was. Under this rotation that is the seat AFTER the dealer (his own left hand at the table; one disc
---    clockwise on the circle), which gets its cards last; the seat before him now deals next.
---    add_seated_player (054 body): the newcomer takes the dealer's seat + 1, everyone after moves up one; before
---    round 1 the last seat, as before. reenter_player (056 body): the default is the seat after the dealer among the
---    seats still in; the Log's "(left of X)" names the seat still in before him. Both keep 054's pin (the dealer of
---    the round being played keeps it).
+-- Seats are numbered; anticlockwise from seat k is seat k − 1 (seat 1 wraps to the highest). The cards go
+-- anticlockwise from the dealer, so the first card goes to the seat before the dealer.
+--   F(r)    = round r's first card: the seat before round r's dealer among the players who played round r.
+--   F(r+1)  = the next player still in going down from F(r), counting only players who played round r and are
+--             not new for round r + 1 (a newcomer or a re-entry is counted once he has played a round). Nobody's
+--             turn for the first card is skipped; F(r) himself again when nobody else qualifies.
+--   D(r+1)  = the first player still in going UP from F(r+1), newcomers included. Normally F(r); when F(r) is
+--             out, the next one up deals, even if he dealt round r too.
+--   A newcomer (add_seated_player once a round is saved) and, by default, a re-entry (reenter_player) sit at
+--   F(last round)'s seat + 1, whether or not F is still in: F deals and the newcomer gets cards last, or, F out,
+--   the newcomer deals. Before round 1 a newcomer takes the last seat, as before.
+-- Who played round r: a score row in round r, except a player who joined after it (a Points newcomer's rows
+-- for earlier rounds are the zeros add_seated_player fills in). A join after round 1 records the round he joins
+-- for in game_players.reentered_round with entries 1, as a pool late join always has (041); Points now too.
+--
+-- A. round_rule_dealer(rotation, round): a game with no stored dealer (round 1 → seat 1, round 2 → the last seat …).
+-- B. round_players, seat_walk, round_first_card, dealer_after_first_card, dealer_after_round, planned_dealer:
+--    the rule above.
+-- C. current_dealer, set_round_dealer (052 bodies), save_round (052 body), set_seating_order (044 body): their
+--    dealer lines call the rule. next_in_rotation (052) is no longer used and is left as it is.
+-- D. add_seated_player (054 body), reenter_player (056 body): the seat after F. The seats are worked out from
+--    today's order, so a re-entry who played the last round and moves next to F would read as its first card; as
+--    in 054 / 056, the round being played is then pinned (Dealer-sheet override, follow) to the dealer the rule
+--    gives from F as it was. A pick already on the Dealer sheet for that round is left alone.
 -- No signature changes: older builds keep calling the same functions. Played rounds keep their dealers.
 -- Written, not applied to live; live gets it only on Sree's yes to this migration. Safe to run twice.
 -- Rollback: supabase/rollback/rollback_057_dealer_anticlockwise.sql.
@@ -33,11 +46,52 @@ as $$
 $$;
 revoke all on function public.round_rule_dealer(uuid[], integer) from public, anon, authenticated;
 
--- ---------- B. next_in_rotation ----------
--- Who deals after p_after: the seat before p_after in p_rotation (anticlockwise, the player who got the first
--- open card); when p_after is not in it (out, or left), the next seat down that is; below seat 1 wraps to the
--- highest. No p_after (no round yet) → seat 1. Null rotation → null.
-create or replace function public.next_in_rotation(p_rotation uuid[], p_after uuid, p_game_id uuid)
+-- ---------- B. the rule ----------
+comment on column public.game_players.reentered_round is 'The round the player came back for (pool re-entry, entries > 1) or joined for (a late join after round 1, entries = 1; Points since 057). A pool total restarts at reentry_score from that round.';
+
+-- Who played live round p_round, in seat order.
+create or replace function public.round_players(p_game_id uuid, p_round integer)
+returns uuid[]
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select coalesce(array_agg(gp.profile_id order by gp.player_order), '{}'::uuid[])
+    from public.game_players gp
+   where gp.game_id = p_game_id and gp.role <> 'spectator' and coalesce(gp.seated, true) and gp.player_order < 900
+     and exists (select 1 from public.scores s join public.rounds r on r.id = s.round_id
+                  where s.game_id = p_game_id and s.profile_id = gp.profile_id and s.score_type <> 'expense'
+                    and r.undone_at is null and r.round_number = p_round)
+     and not (coalesce(gp.reentered_round, 0) > p_round and gp.entries = 1);
+$$;
+revoke all on function public.round_players(uuid, integer) from public, anon, authenticated;
+
+-- From p_from, the first seat in p_among going down (p_step −1) or up (+1), wrapping; p_from itself last.
+create or replace function public.seat_walk(p_seats uuid[], p_from uuid, p_among uuid[], p_step integer)
+returns uuid
+language plpgsql
+immutable
+set search_path = public, pg_temp
+as $$
+declare
+  v_n integer := coalesce(array_length(p_seats, 1), 0);
+  v_i integer := array_position(p_seats, p_from);
+  v_j integer;
+  k integer;
+begin
+  if v_n = 0 or v_i is null or coalesce(array_length(p_among, 1), 0) = 0 then return null; end if;
+  for k in 1..v_n loop
+    v_j := ((v_i - 1 + k * p_step) % v_n + v_n) % v_n + 1;
+    if p_seats[v_j] = any(p_among) then return p_seats[v_j]; end if;
+  end loop;
+  return null;
+end;
+$$;
+revoke all on function public.seat_walk(uuid[], uuid, uuid[], integer) from public, anon, authenticated;
+
+-- Round p_round's first card when p_dealer dealt it. A round not played yet: everyone in for it.
+create or replace function public.round_first_card(p_game_id uuid, p_round integer, p_dealer uuid)
 returns uuid
 language plpgsql
 stable
@@ -45,30 +99,241 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
-  v_pos integer;
-  v_n integer;
-  v_next uuid;
-  v_after_order integer;
+  v_seats uuid[];
+  v_played uuid[] := public.round_players(p_game_id, p_round);
 begin
-  v_n := coalesce(array_length(p_rotation, 1), 0);
-  if v_n = 0 then return null; end if;
-  v_pos := array_position(p_rotation, p_after);
-  if v_pos is not null then
-    return p_rotation[((v_pos - 2 + v_n) % v_n) + 1];
-  end if;
-  if p_after is null then return p_rotation[1]; end if;
-  select gp.player_order into v_after_order from public.game_players gp where gp.game_id = p_game_id and gp.profile_id = p_after;
-  if v_after_order is null then return p_rotation[1]; end if;
-  select gp.profile_id into v_next
+  select array_agg(gp.profile_id order by gp.player_order) into v_seats
     from public.game_players gp
-   where gp.game_id = p_game_id and gp.profile_id = any(p_rotation) and gp.player_order < v_after_order
-   order by gp.player_order desc limit 1;
-  return coalesce(v_next, p_rotation[v_n]);
+   where gp.game_id = p_game_id and gp.role <> 'spectator' and coalesce(gp.seated, true) and gp.player_order < 900;
+  if coalesce(array_length(v_played, 1), 0) = 0 then v_played := public.dealer_rotation(p_game_id, p_round); end if;
+  return public.seat_walk(v_seats, p_dealer, v_played, -1);
 end;
 $$;
-revoke all on function public.next_in_rotation(uuid[], uuid, uuid) from public, anon, authenticated;
+revoke all on function public.round_first_card(uuid, integer, uuid) from public, anon, authenticated;
 
--- ---------- C. save_round: the 052 body, the dealer lines mirrored ----------
+-- Who deals round p_round + 1 when p_first got round p_round's first card.
+create or replace function public.dealer_after_first_card(p_game_id uuid, p_round integer, p_first uuid)
+returns uuid
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_seats uuid[];
+  v_played uuid[] := public.round_players(p_game_id, p_round);
+  v_in uuid[] := public.round_players(p_game_id, p_round + 1);
+  v_counted uuid[];
+  v_next_first uuid;
+begin
+  if p_first is null then return null; end if;
+  select array_agg(gp.profile_id order by gp.player_order) into v_seats
+    from public.game_players gp
+   where gp.game_id = p_game_id and gp.role <> 'spectator' and coalesce(gp.seated, true) and gp.player_order < 900;
+  if coalesce(array_length(v_played, 1), 0) = 0 then v_played := public.dealer_rotation(p_game_id, p_round); end if;
+  if coalesce(array_length(v_in, 1), 0) = 0 then v_in := public.dealer_rotation(p_game_id, p_round + 1); end if;
+  select array_agg(u.id) into v_counted
+    from unnest(v_in) u(id)
+   where u.id = any(v_played)
+     and not exists (select 1 from public.game_players gp
+                      where gp.game_id = p_game_id and gp.profile_id = u.id and gp.reentered_round = p_round + 1);
+  v_next_first := public.seat_walk(v_seats, p_first, coalesce(v_counted, v_in), -1);
+  return public.seat_walk(v_seats, v_next_first, v_in, 1);
+end;
+$$;
+revoke all on function public.dealer_after_first_card(uuid, integer, uuid) from public, anon, authenticated;
+
+-- Who deals round p_round + 1 when p_dealer dealt round p_round. Null when p_dealer is no longer at the table
+-- (the callers fall back to round_rule_dealer).
+create or replace function public.dealer_after_round(p_game_id uuid, p_round integer, p_dealer uuid)
+returns uuid
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select public.dealer_after_first_card(p_game_id, p_round, public.round_first_card(p_game_id, p_round, p_dealer));
+$$;
+revoke all on function public.dealer_after_round(uuid, integer, uuid) from public, anon, authenticated;
+
+-- Who the rule says deals the round being played, ignoring a Dealer-sheet pick. No round yet: seat 1.
+create or replace function public.planned_dealer(p_game_id uuid)
+returns uuid
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_round integer := public.live_round_count(p_game_id) + 1;
+  v_rot uuid[] := public.dealer_rotation(p_game_id, v_round);
+  v_last uuid;
+  v_last_round integer;
+begin
+  if coalesce(array_length(v_rot, 1), 0) = 0 then return null; end if;
+  select r.round_number, r.dealer_profile_id into v_last_round, v_last
+    from public.rounds r
+   where r.game_id = p_game_id and r.undone_at is null and r.round_number < 1000
+   order by r.round_number desc limit 1;
+  return coalesce(case when v_last is not null then public.dealer_after_round(p_game_id, v_last_round, v_last) end,
+                  public.round_rule_dealer(v_rot, v_round));
+end;
+$$;
+revoke all on function public.planned_dealer(uuid) from public, anon, authenticated;
+
+-- After a join or a re-entry: when the plan worked out from today's seats is not the dealer the rule gives from
+-- p_first (last round's first card, found before anyone moved), pin the round being played to that dealer, once
+-- (054's pin). A Dealer-sheet pick already set for that round stays.
+create or replace function public.pin_round_dealer(p_game_id uuid, p_live integer, p_last_round integer, p_first uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_due uuid;
+begin
+  if coalesce(p_live, 0) = 0 or p_first is null then return; end if;
+  if exists (select 1 from public.games g where g.id = p_game_id and g.next_dealer_profile_id is not null
+                and g.next_dealer_round = p_live + 1
+                and g.next_dealer_profile_id = any(public.dealer_rotation(p_game_id, p_live + 1))) then
+    return;
+  end if;
+  v_due := public.dealer_after_first_card(p_game_id, p_last_round, p_first);
+  if v_due is not null and v_due is distinct from public.planned_dealer(p_game_id) then
+    update public.games
+       set next_dealer_profile_id = v_due, next_dealer_round = p_live + 1, next_dealer_keeps_sequence = false
+     where id = p_game_id;
+  end if;
+end;
+$$;
+revoke all on function public.pin_round_dealer(uuid, integer, integer, uuid) from public, anon, authenticated;
+
+-- ---------- C. current_dealer: the 052 body, the plan from the rule ----------
+create or replace function public.current_dealer(p_game_id uuid)
+returns uuid
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_round integer := public.live_round_count(p_game_id) + 1;
+  v_rot uuid[] := public.dealer_rotation(p_game_id, v_round);
+  v_ovr uuid;
+  v_ovr_round integer;
+begin
+  if coalesce(array_length(v_rot, 1), 0) = 0 then return null; end if;
+  select g.next_dealer_profile_id, g.next_dealer_round into v_ovr, v_ovr_round from public.games g where g.id = p_game_id;
+  if v_ovr is not null and v_ovr_round = v_round and v_ovr = any(v_rot) then return v_ovr; end if;
+  return public.planned_dealer(p_game_id);
+end;
+$$;
+revoke all on function public.current_dealer(uuid) from public, anon;
+grant execute on function public.current_dealer(uuid) to authenticated;
+
+-- ---------- C. set_round_dealer: the 052 body, the next dealers from the rule ----------
+create or replace function public.set_round_dealer(p_game_id uuid, p_round_number integer, p_dealer uuid, p_follow boolean default true)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  g public.games%rowtype;
+  v_n integer;
+  v_rot uuid[];
+  v_old uuid;
+  v_prev uuid;
+  v_next uuid;
+  v_had_override boolean;
+  v_planned uuid;
+  j integer;
+  v_from text;
+  v_to text;
+  v_next_text text;
+begin
+  if auth.uid() is null then raise exception 'Sign in required.' using errcode = '42501'; end if;
+  if not (public.is_app_admin() or public.is_game_admin(p_game_id)
+          or exists (select 1 from public.games x where x.id = p_game_id and x.created_by = auth.uid())) then
+    raise exception 'Only a game admin can change the dealer.' using errcode = '42501';
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended('game:' || p_game_id::text, 0));
+  select * into g from public.games where id = p_game_id;
+  if g.id is null or g.deleted_at is not null then raise exception 'This game is not available.'; end if;
+  if g.status <> 'active' or g.closed_at is not null then
+    raise exception 'The game is completed. Reopen it to change the dealer.';
+  end if;
+  v_n := public.live_round_count(p_game_id);
+  if p_round_number is null or p_round_number < 1 or p_round_number > v_n + 1 then
+    raise exception 'Round % has not been played.', p_round_number;
+  end if;
+  v_rot := public.dealer_rotation(p_game_id, p_round_number);
+  if p_dealer is null or not (p_dealer = any(v_rot)) then
+    raise exception 'That player is not at the table for round %.', p_round_number;
+  end if;
+
+  if p_round_number = v_n + 1 then
+    -- The round being played: remember who really deals; save_round applies it.
+    v_had_override := g.next_dealer_profile_id is not null and g.next_dealer_round = p_round_number;
+    v_old := public.current_dealer(p_game_id);
+    v_planned := public.planned_dealer(p_game_id);
+    if p_dealer = v_planned and p_follow then
+      if not v_had_override then
+        return jsonb_build_object('changed', false, 'round', p_round_number, 'dealer', p_dealer);
+      end if;
+      update public.games set next_dealer_profile_id = null, next_dealer_round = null, next_dealer_keeps_sequence = false where id = p_game_id;
+    else
+      update public.games
+         set next_dealer_profile_id = p_dealer, next_dealer_round = p_round_number, next_dealer_keeps_sequence = not p_follow
+       where id = p_game_id;
+    end if;
+    v_next := public.dealer_after_round(p_game_id, p_round_number, case when p_follow then p_dealer else v_planned end);
+  else
+    -- A played round: fix who dealt it; follow re-deals every later round from there.
+    select r.dealer_profile_id into v_old
+      from public.rounds r
+     where r.game_id = p_game_id and r.undone_at is null and r.round_number = p_round_number;
+    if v_old is not distinct from p_dealer and not p_follow then
+      return jsonb_build_object('changed', false, 'round', p_round_number, 'dealer', p_dealer);
+    end if;
+    update public.rounds set dealer_profile_id = p_dealer
+     where game_id = p_game_id and undone_at is null and round_number = p_round_number;
+    if p_follow then
+      v_prev := p_dealer;
+      for j in (p_round_number + 1)..v_n loop
+        v_prev := coalesce(public.dealer_after_round(p_game_id, j - 1, v_prev), public.round_rule_dealer(public.dealer_rotation(p_game_id, j), j));
+        update public.rounds set dealer_profile_id = v_prev where game_id = p_game_id and undone_at is null and round_number = j;
+      end loop;
+      update public.games set next_dealer_profile_id = null, next_dealer_round = null, next_dealer_keeps_sequence = false where id = p_game_id;
+      v_next := public.dealer_after_round(p_game_id, v_n, v_prev);
+    elsif p_round_number = v_n then
+      -- Keep the sequence on the last round: the next round goes on from the dealer the card had.
+      v_next := public.dealer_after_round(p_game_id, v_n, v_old);
+      update public.games
+         set next_dealer_profile_id = v_next, next_dealer_round = v_n + 1, next_dealer_keeps_sequence = false
+       where id = p_game_id;
+    else
+      v_next := public.current_dealer(p_game_id);
+    end if;
+  end if;
+
+  v_from := coalesce(public.player_snapshot(p_game_id, v_old)->>'ini', '—');
+  v_to := coalesce(public.player_snapshot(p_game_id, p_dealer)->>'ini', '—');
+  v_next_text := coalesce(public.player_snapshot(p_game_id, v_next)->>'ini', '—');
+  perform public.log_event(p_game_id, null, 'dealer_changed', 'important',
+    format('Dealer changed · Round %s · %s → %s · %s · Round %s: %s deals', p_round_number, v_from, v_to,
+           case when p_follow then 'followed' else 'this round only' end,
+           case when p_round_number = v_n + 1 then p_round_number + 1 else v_n + 1 end, v_next_text),
+    jsonb_build_object('round', p_round_number, 'from', v_old, 'to', p_dealer, 'follow', p_follow, 'nextDealer', v_next,
+                       'names', jsonb_build_array(public.player_snapshot(p_game_id, p_dealer)->>'name')));
+  return jsonb_build_object('changed', true, 'round', p_round_number, 'from', v_old, 'dealer', p_dealer, 'follow', p_follow, 'nextDealer', v_next);
+end;
+$$;
+revoke all on function public.set_round_dealer(uuid, integer, uuid, boolean) from public, anon;
+grant execute on function public.set_round_dealer(uuid, integer, uuid, boolean) to authenticated;
+
+-- ---------- C. save_round: the 052 body, the dealer from the rule ----------
 create or replace function public.save_round(
   p_game_id uuid,
   p_round_number integer,
@@ -89,7 +354,8 @@ declare
   v_players uuid[];
   v_attempt integer;
   v_prev_dealer uuid;
-  v_prev_pos integer;
+  v_prev_round integer;
+  v_chain_from uuid;
   v_saver text;
   v_old_round_id uuid;
   v_changes jsonb;
@@ -105,7 +371,6 @@ declare
   v_ovr_round integer;
   v_ovr_keeps boolean;
   v_planned uuid;
-  v_pos integer;
 begin
   if auth.uid() is null then
     raise exception 'Sign in to save a round.' using errcode = '42501';
@@ -177,10 +442,9 @@ begin
      and coalesce(seated, true)
      -- 041: the deal skips players who are out of a pool.
      and (not v_pool or out_round is null);
-  -- 031: the deal follows the actual rotation. 057 (Q63): the dealer is the seat before the previous
-  -- live round's dealer in the current seat order — anticlockwise, the player who got the first open
-  -- card. A re-saved round keeps its dealer. The first round, or a previous dealer who has left the
-  -- game, falls back to the round rule (round 1 seat 1, round 2 the last seat, …).
+  -- 031: the deal follows the actual rotation. 057 (D148): the dealer comes from the previous live round's
+  -- dealer by the rule (dealer_after_round). A re-saved round keeps its dealer. The first round, or a previous
+  -- dealer who has left the game, falls back to the round rule (round 1 seat 1, round 2 the last seat, …).
   if v_players is not null and array_length(v_players, 1) > 0 then
     v_dealer := null;
     if p_replace then
@@ -189,17 +453,15 @@ begin
        where r.game_id = p_game_id and r.round_number = p_round_number and r.undone_at is null;
     end if;
     if v_dealer is null then
-      select r.dealer_profile_id into v_prev_dealer
+      select r.round_number, r.dealer_profile_id into v_prev_round, v_prev_dealer
         from public.rounds r
        where r.game_id = p_game_id and r.round_number < p_round_number and r.undone_at is null
-         and r.dealer_profile_id is not null
        order by r.round_number desc
        limit 1;
-      v_prev_pos := array_position(v_players, v_prev_dealer);
-      if v_prev_pos is not null or (v_prev_dealer is not null and v_pool) then
-        -- 041: a previous dealer who went out passes the deal to the next seat down still in.
-        v_dealer := public.next_in_rotation(v_players, v_prev_dealer, p_game_id);
-      else
+      if v_prev_dealer is not null then
+        v_dealer := public.dealer_after_round(p_game_id, v_prev_round, v_prev_dealer);
+      end if;
+      if v_dealer is null or array_position(v_players, v_dealer) is null then
         v_dealer := public.round_rule_dealer(v_players, p_round_number);
       end if;
     elsif array_position(v_players, v_dealer) is null then
@@ -214,18 +476,12 @@ begin
       if v_ovr is not null and v_ovr_round = p_round_number and v_ovr = any(v_players) then
         v_planned := v_dealer;
         v_dealer := v_ovr;
-        if v_ovr_keeps and v_planned is not null then
-          -- "This round only": the round after this one goes on as if the planned dealer had dealt.
-          update public.games
-             set next_dealer_profile_id = public.next_in_rotation(v_players, v_planned, p_game_id),
-                 next_dealer_round = p_round_number + 1,
-                 next_dealer_keeps_sequence = false
-           where id = p_game_id;
-        else
-          update public.games
-             set next_dealer_profile_id = null, next_dealer_round = null, next_dealer_keeps_sequence = false
-           where id = p_game_id;
-        end if;
+        -- "This round only": the round after this one goes on as if the planned dealer had dealt (set once
+        -- this round's scores and outs are in, below).
+        if v_ovr_keeps and v_planned is not null then v_chain_from := v_planned; end if;
+        update public.games
+           set next_dealer_profile_id = null, next_dealer_round = null, next_dealer_keeps_sequence = false
+         where id = p_game_id;
       elsif v_ovr is not null and v_ovr_round <= p_round_number then
         update public.games
            set next_dealer_profile_id = null, next_dealer_round = null, next_dealer_keeps_sequence = false
@@ -382,6 +638,14 @@ begin
     end loop;
   end if;
 
+  if v_chain_from is not null then
+    update public.games
+       set next_dealer_profile_id = public.dealer_after_round(p_game_id, p_round_number, v_chain_from),
+           next_dealer_round = p_round_number + 1,
+           next_dealer_keeps_sequence = false
+     where id = p_game_id;
+  end if;
+
   return v_round_id;
 end;
 $$;
@@ -389,7 +653,7 @@ $$;
 revoke all on function public.save_round(uuid, integer, jsonb, boolean) from public, anon;
 grant execute on function public.save_round(uuid, integer, jsonb, boolean) to authenticated;
 
--- ---------- C. set_seating_order: the 044 body, the dealer lines mirrored ----------
+-- ---------- C. set_seating_order: the 044 body, the next dealer from the rule ----------
 create or replace function public.set_seating_order(p_game_id uuid, p_profile_ids uuid[])
 returns jsonb
 language plpgsql
@@ -402,11 +666,7 @@ declare
   v_from uuid[];
   v_n integer;
   v_rounds integer;
-  v_last_dealer uuid;
   v_next uuid;
-  v_pos integer;
-  v_pool boolean;
-  v_rotation uuid[];
   v_summary text;
   i integer;
 begin
@@ -449,24 +709,9 @@ begin
      where game_id = p_game_id and profile_id = v_seats[i];
   end loop;
 
-  -- Who deals next, under the rule the app and save_round already use: 057, the seat before the last live
-  -- round's dealer in the new order (a pool skips players who are out); no rounds → seat 1.
+  -- Who deals next, under the rule the app and save_round use (057): planned_dealer in the new order.
   v_rounds := public.live_round_count(p_game_id);
-  v_pool := g.game_type = 'pool';
-  select array_agg(gp.profile_id order by gp.player_order) into v_rotation
-    from public.game_players gp
-   where gp.game_id = p_game_id and gp.profile_id = any(v_seats) and (not v_pool or gp.out_round is null);
-  if v_rotation is null then v_rotation := v_seats; end if;
-  select r.dealer_profile_id into v_last_dealer
-    from public.rounds r
-   where r.game_id = p_game_id and r.undone_at is null and r.round_number < 1000 and r.dealer_profile_id is not null
-   order by r.round_number desc limit 1;
-  v_pos := array_position(v_rotation, v_last_dealer);
-  if v_pos is not null or (v_last_dealer is not null and v_pool) then
-    v_next := public.next_in_rotation(v_rotation, v_last_dealer, p_game_id);
-  else
-    v_next := public.round_rule_dealer(v_rotation, v_rounds + 1);
-  end if;
+  v_next := public.planned_dealer(p_game_id);
 
   select string_agg(format('%s %s', ord, coalesce(nullif(ps->>'ini', ''), (public.initials_candidates(ps->>'name'))[1])), ' · ' order by ord)
     into v_summary
@@ -484,7 +729,7 @@ $$;
 revoke all on function public.set_seating_order(uuid, uuid[]) from public, anon;
 grant execute on function public.set_seating_order(uuid, uuid[]) to authenticated;
 
--- ---------- D. add_seated_player: the 054 body, the seat after the dealer ----------
+-- ---------- D. add_seated_player: the 054 body, the seat after last round's first card ----------
 create or replace function public.add_seated_player(p_game_id uuid, p_profile_id uuid, p_label text default null)
 returns void
 language plpgsql
@@ -499,13 +744,11 @@ declare
   v_in uuid[];
   v_plus integer;
   v_number integer;
-  v_dealing uuid;
-  v_dealer_order integer;
-  v_live integer;
   v_last uuid;
-  v_rot uuid[];
-  v_planned uuid;
-  v_planned_after uuid;
+  v_last_round integer;
+  v_first uuid;
+  v_first_order integer;
+  v_live integer;
 begin
   if auth.uid() is null then raise exception 'Sign in required.' using errcode = '42501'; end if;
   if not (public.is_app_admin() or public.is_game_admin(p_game_id)) then
@@ -520,39 +763,29 @@ begin
   perform pg_advisory_xact_lock(hashtextextended('game:' || p_game_id::text, 0));
   select coalesce(max(player_order), -1) + 1 into v_next from public.game_players where game_id = p_game_id and player_order < 900;
   v_number := v_next + 1;
-  -- 054 (D70) / 057: once rounds have been played the newcomer sits on the left of whoever is dealing now —
-  -- the seat after the dealer, which deals last and gets its cards last.
+  -- 057 (D148): once a round is saved the newcomer sits straight after the player who got its first card, still
+  -- in or not, and everyone after moves up one. That player deals and the newcomer gets cards last; or, that
+  -- player out, the newcomer deals. Nobody's turn for the first card moves. Before round 1: the last seat.
   v_live := public.live_round_count(p_game_id);
   if v_live > 0 then
-    v_dealing := public.current_dealer(p_game_id);
-    if v_dealing is not null then
-      select gp.player_order into v_dealer_order from public.game_players gp where gp.game_id = p_game_id and gp.profile_id = v_dealing;
-      select r.dealer_profile_id into v_last
-        from public.rounds r
-       where r.game_id = p_game_id and r.undone_at is null and r.round_number < 1000 and r.dealer_profile_id is not null
-       order by r.round_number desc limit 1;
-      v_rot := public.dealer_rotation(p_game_id, v_live + 1);
-      v_planned := case when v_last is null then v_rot[1] else public.next_in_rotation(v_rot, v_last, p_game_id) end;
+    select r.round_number, r.dealer_profile_id into v_last_round, v_last
+      from public.rounds r
+     where r.game_id = p_game_id and r.undone_at is null and r.round_number < 1000
+     order by r.round_number desc limit 1;
+    if v_last is not null then
+      v_first := public.round_first_card(p_game_id, v_last_round, v_last);
+      select gp.player_order into v_first_order from public.game_players gp where gp.game_id = p_game_id and gp.profile_id = v_first;
     end if;
-    if v_dealer_order is not null then
+    if v_first_order is not null then
       update public.game_players set player_order = player_order + 10000
-       where game_id = p_game_id and player_order > v_dealer_order and player_order < 900;
+       where game_id = p_game_id and player_order > v_first_order and player_order < 900;
       update public.game_players set player_order = player_order - 10000 + 1
        where game_id = p_game_id and player_order >= 10000;
-      v_next := v_dealer_order + 1;
+      v_next := v_first_order + 1;
     end if;
   end if;
   insert into public.game_players (game_id, profile_id, player_order, display_number, role, seated, label)
   values (p_game_id, p_profile_id, v_next, v_number, 'player', true, nullif(upper(btrim(coalesce(p_label, ''))), ''));
-  if v_dealing is not null then
-    v_rot := public.dealer_rotation(p_game_id, v_live + 1);
-    v_planned_after := case when v_last is null then v_rot[1] else public.next_in_rotation(v_rot, v_last, p_game_id) end;
-    if v_planned_after is distinct from v_planned then
-      update public.games
-         set next_dealer_profile_id = v_dealing, next_dealer_round = v_live + 1, next_dealer_keeps_sequence = false
-       where id = p_game_id;
-    end if;
-  end if;
   if public.is_pool_game(p_game_id) then
     -- 041: joining a pool mid-game starts at the highest score still in (one entry), no zero rows.
     select coalesce(max(round_number), 0) into v_round from public.rounds where game_id = p_game_id and undone_at is null and round_number < 1000;
@@ -564,19 +797,26 @@ begin
       v_high := v_high + coalesce(v_plus, 0);
       update public.game_players set reentered_round = v_round + 1, reentry_score = v_high where game_id = p_game_id and profile_id = p_profile_id;
     end if;
+    perform public.pin_round_dealer(p_game_id, v_live, v_last_round, v_first);
     return;
   end if;
-  -- Joining mid-game: an explicit 0 in every round already played.
+  -- Joining mid-game: an explicit 0 in every round already played, and (057) the round he joins for, so the
+  -- deal knows those zeros are not rounds he played.
   insert into public.scores (round_id, game_id, profile_id, score_type, value)
   select r.id, p_game_id, p_profile_id, 'count', 0
     from public.rounds r where r.game_id = p_game_id and r.undone_at is null and r.round_number < 1000;
   get diagnostics v_zeros = row_count;
+  select coalesce(max(round_number), 0) into v_round from public.rounds where game_id = p_game_id and undone_at is null and round_number < 1000;
+  if v_round > 0 then
+    update public.game_players set reentered_round = v_round + 1 where game_id = p_game_id and profile_id = p_profile_id;
+  end if;
+  perform public.pin_round_dealer(p_game_id, v_live, v_last_round, v_first);
 end;
 $$;
 revoke all on function public.add_seated_player(uuid, uuid, text) from public, anon;
 grant execute on function public.add_seated_player(uuid, uuid, text) to authenticated;
 
--- ---------- D. reenter_player: the 056 body, the seat after the dealer ----------
+-- ---------- D. reenter_player: the 056 body, by default the seat after last round's first card ----------
 create or replace function public.reenter_player(p_game_id uuid, p_profile_id uuid, p_seat integer default null)
 returns jsonb
 language plpgsql
@@ -592,11 +832,10 @@ declare
   v_limit integer;
   v_plus integer;
   v_live integer;
-  v_dealing uuid;
   v_last uuid;
+  v_last_round integer;
+  v_first uuid;
   v_rot uuid[];
-  v_planned uuid;
-  v_planned_after uuid;
   v_seats uuid[];
   v_rest uuid[];
   v_order uuid[];
@@ -644,7 +883,7 @@ begin
   v_high := v_high + v_plus;
   select coalesce(max(round_number), 0) + 1 into v_next from public.rounds where game_id = p_game_id and undone_at is null and round_number < 1000;
 
-  -- 056: the seats and the deal before anything changes (he is out, so not in the rotation).
+  -- 056: the seats before anything changes (he is out, so not in the rotation).
   select array_agg(x.profile_id order by x.player_order) into v_seats
     from public.game_players x
    where x.game_id = p_game_id and x.role <> 'spectator' and coalesce(x.seated, true) and x.player_order < 900;
@@ -654,28 +893,28 @@ begin
     raise exception 'Seat must be 1 to %.', v_n;
   end if;
   v_live := public.live_round_count(p_game_id);
-  v_dealing := public.current_dealer(p_game_id);
-  select r.dealer_profile_id into v_last
+  select r.round_number, r.dealer_profile_id into v_last_round, v_last
     from public.rounds r
-   where r.game_id = p_game_id and r.undone_at is null and r.round_number < 1000 and r.dealer_profile_id is not null
+   where r.game_id = p_game_id and r.undone_at is null and r.round_number < 1000
    order by r.round_number desc limit 1;
+  if v_last is not null then v_first := public.round_first_card(p_game_id, v_last_round, v_last); end if;
   v_rot := public.dealer_rotation(p_game_id, v_live + 1);
-  v_planned := case when v_last is null then v_rot[1] else public.next_in_rotation(v_rot, v_last, p_game_id) end;
 
   v_to := v_from;
   if v_from is not null and p_seat is not null then
     v_to := p_seat;
-  elsif v_from is not null and v_dealing is not null then
-    -- 057: walk up from the dealer to the first seat that is still in, or his: his means he is already on the
-    -- dealer's left (only out seats between them).
-    v_i := array_position(v_seats, v_dealing);
+  elsif v_from is not null and v_first is not null and v_first <> p_profile_id then
+    -- 057 (D148): straight after the player who got last round's first card, still in or not, as a newcomer
+    -- sits. Walk up from him to the first seat still in, or his: his means only out seats between them, and he
+    -- stays. In any seat he is not counted for the next first card until he has played a round.
+    v_i := array_position(v_seats, v_first);
     loop
       v_i := case when v_i = v_n then 1 else v_i + 1 end;
       exit when v_seats[v_i] = p_profile_id or v_seats[v_i] = any(v_rot);
     end loop;
     if v_seats[v_i] <> p_profile_id then
       v_rest := array_remove(v_seats, p_profile_id);
-      v_to := array_position(v_rest, v_dealing) + 1;
+      v_to := array_position(v_rest, v_first) + 1;
     end if;
   end if;
 
@@ -699,17 +938,7 @@ begin
      set reentered_round = v_next, reentry_score = v_high, entries = entries + 1, out_round = null
    where id = gp.id;
   perform public.pool_recompute(p_game_id);
-
-  -- The dealer of the round being played keeps it (054's pin).
-  if v_dealing is not null then
-    v_rot := public.dealer_rotation(p_game_id, v_live + 1);
-    v_planned_after := case when v_last is null then v_rot[1] else public.next_in_rotation(v_rot, v_last, p_game_id) end;
-    if v_planned_after is distinct from v_planned then
-      update public.games
-         set next_dealer_profile_id = v_dealing, next_dealer_round = v_live + 1, next_dealer_keeps_sequence = false
-       where id = p_game_id;
-    end if;
-  end if;
+  perform public.pin_round_dealer(p_game_id, v_live, v_last_round, v_first);
 
   v_name := public.player_snapshot(p_game_id, p_profile_id)->>'name';
   if v_from is not null then

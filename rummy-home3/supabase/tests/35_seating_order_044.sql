@@ -135,9 +135,10 @@ select lives_ok($$ select public.save_round('10000000-0000-4000-8000-0000000000f
     {"playerId":"00000000-0000-4000-8000-000000000002","scoreType":"count","value":10},
     {"playerId":"00000000-0000-4000-8000-000000000003","scoreType":"count","value":20},
     {"playerId":"00000000-0000-4000-8000-000000000008","scoreType":"count","value":70}]'::jsonb, false) $$, 'pool round 1: zero out');
--- move zero (out) to seat 1: Z S H P; sree dealt round 1, the seat before him is zero (out), so the deal wraps to the
--- highest seat still in, priya (057)
-select is((public.set_seating_order(:Q, array[:ZERO, :SREE, :HARISH, :PRIYA]::uuid[]))->>'nextDealer', '00000000-0000-4000-8000-000000000003', 'the deal skips the out player in the new order');
+-- move zero (out) to seat 1: Z S H P; sree dealt round 1 and zero, the seat before him, got its first card. Zero is
+-- out, so priya (the next seat down still in, round the circle) gets round 2's, and the first seat still in on her
+-- left deals: zero is skipped, so sree deals again (057, D148)
+select is((public.set_seating_order(:Q, array[:ZERO, :SREE, :HARISH, :PRIYA]::uuid[]))->>'nextDealer', '00000000-0000-4000-8000-000000000001', 'the deal skips the out player in the new order');
 select is((select out_round from public.game_players where game_id = :Q and profile_id = :ZERO), 1, 'the out player keeps out_round after the move');
 select is((select player_order from public.game_players where game_id = :Q and profile_id = :ZERO), 0, 'and sits in seat 1');
 

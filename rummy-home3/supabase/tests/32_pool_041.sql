@@ -152,8 +152,8 @@ select lives_ok($$ select public.save_round('10000000-0000-4000-8000-0000000000d
 select is((select out_round from public.game_players where game_id = :P and profile_id = :ZERO), 3, 'out in round 3 (second time)');
 select throws_ok($$ select public.reenter_player('10000000-0000-4000-8000-0000000000d1', '00000000-0000-4000-8000-000000000008') $$,
   'P0001', 'They have already re-entered once.', '13.8 re-entry limited to 1 is once per player');
-select is((select dealer_profile_id from public.rounds where game_id = :P and round_number = 3 and undone_at is null), :HARISH::uuid,
-  'round 3 dealer harish (057: zero came back on his left, so he keeps the round he was dealing)');
+select is((select dealer_profile_id from public.rounds where game_id = :P and round_number = 3 and undone_at is null), :ZERO::uuid,
+  'round 3 dealer zero (057, D148: zero got round 2''s first card and came back; harish gets round 3''s, and zero, on his left, deals)');
 
 -- 13.10 a late joiner starts at the highest score still in, no zero rows
 select lives_ok($$ select public.add_seated_player('10000000-0000-4000-8000-0000000000d1', '00000000-0000-4000-8000-0000000000a1', 'RK') $$, '13.10 RK joins mid-pool');
