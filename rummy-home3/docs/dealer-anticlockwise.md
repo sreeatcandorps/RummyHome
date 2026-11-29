@@ -1,6 +1,7 @@
 # The dealer moves anticlockwise (Q63, Sree Nov 27 2026)
 
-Status: **built on branch `cursor/dealer-anticlockwise-f877`; migration 057 written, not applied anywhere. On hold: Sree's seating rule (D148, §4b) changes 057 before it merges.** Live
+Status: **built on branch `cursor/dealer-anticlockwise-f877`, reworked to Sree's seating rule (D148, §4b): the deal
+and the newcomer's seat follow the first card. Migration 057 edited in place, written, not applied anywhere.** Live
 gets 057 only on Sree's separate yes to it, from merged `main`, after the local-DB CI suite passed (AGENTS.md).
 
 ## 1. Sree's words and how we read them
@@ -34,27 +35,30 @@ Both ways everyone deals once and opens once every five rounds. What changes is 
 Dealer mark stepped one disc **clockwise** each round while the cards went anticlockwise; now the player who opened
 round *r* deals round *r* + 1, and the mark walks anticlockwise with the cards.
 
-Pool: when Kiran (4) is out, round 3 after Meena (5) goes to Sunil (3), the next seat anticlockwise still in.
+Pool (D148, §4b case 2): when Kiran (4), who got round 2's first card, is out, Sunil (3) gets round 3's first card
+and Meena (5), the first seat still in on Sunil's left, deals again. Nobody loses a turn at the first card.
 
 ## 3. Every place "who deals next" is worked out
 
-| Where | What it does | Change |
+| Where | What it does | Change (as built, D148) |
 | --- | --- | --- |
-| `next_in_rotation` (052) | the dealer after p_after | **057**: the seat before p_after; when p_after is out or gone, the next seat *down* still in, wrapping to the highest |
-| `current_dealer`, `set_round_dealer` (052) | who deals the round being played; the Dealer sheet's "Round 7: X deals" and its log line | none (they call `next_in_rotation`) |
-| `save_round` (052 body) | stores each new round's dealer; the "this round only" chain | **057**: same body, the four dealer lines mirrored; new helper `round_rule_dealer` for a game with no stored dealer |
-| `set_seating_order` (044) | `nextDealer` in its return value and Log row | **057**: same body, the dealer lines mirrored |
-| `add_seated_player` (054) | a joiner's seat | **057**: the seat **after** the dealer (section 4); the 054 pin kept |
-| `reenter_player` (056) | a re-entry's default seat, the Log's "(left of X)" | **057**: the seat after the dealer; "left of" names the seat before him |
-| `utils/dealerRotation.ts` | the app's single rule: `dealsAfter` (was `seatAfter`), `plannedDealer`, `nextDealer`, `planDealerChange`, `planJoin`, `planReentry`, `roundRuleDealer` | mirrored; `seatLeftOf`-style helpers now "the seat after" |
-| scorecard DEALS / OPENS, rotation dividers | `nextDealer` / `opensFor` / `rotationStarts` | none (follow the rule) |
-| the circle's Dealer mark, "X deals round N", the deal arrow | `nextDealerFor` (`utils/seating.ts`) | now calls `nextDealer` instead of its own copy; the arrow already pointed anticlockwise |
-| Round saved: "Next: round 5 · X deals" | `nextDealer` | none |
-| Re-entry line, hint, strip, "Back in … left of X" | `utils/reentrySeat.ts` | hint wording; a tap on a name sits him *after* that person; "left of" names the seat before him |
-| Add players notice | `joinSeatNotice` | newcomers are seated in reverse pick order so they still sit in pick order (section 4) |
-| Offline / local games | `services/games.ts` via `dealerRotation` | none beyond the rule |
+| `round_players`, `seat_walk`, `round_first_card`, `dealer_after_first_card`, `dealer_after_round`, `planned_dealer`, `pin_round_dealer` | the rule, server side | **057, new, internal** (no grant to anon or signed-in users) |
+| `next_in_rotation` (052) | the dealer after p_after | no longer called by anything; left as 052 wrote it |
+| `current_dealer` (052 body) | who deals the round being played | **057**: the Dealer-sheet override when valid, else `planned_dealer` |
+| `set_round_dealer` (052 body) | the Dealer sheet's "Round 7: X deals", the follow chain, its log line | **057**: every "dealer after" is `dealer_after_round` |
+| `save_round` (052 body) | stores each new round's dealer; the "this round only" chain | **057**: the dealer is `dealer_after_round` from the last live round; "this round only" pins the round after from the planned dealer once this round is saved; `round_rule_dealer` for a game with no stored dealer |
+| `set_seating_order` (044) | `nextDealer` in its return value and Log row | **057**: `planned_dealer` in the new order |
+| `add_seated_player` (054) | a joiner's seat | **057**: straight after last round's first card; a Points join records its round in `reentered_round` (entries 1) |
+| `reenter_player` (056) | a re-entry's default seat, the Log's "(left of X)" | **057**: straight after last round's first card unless a seat is picked; the round is pinned when his move hides who got that card |
+| `utils/dealerRotation.ts` | the app's single rule | `playedRound`, `seatWalk`, `firstCard`, `dealerAfterFirstCard`, `dealerAfterRound`, `plannedDealer`, `planDealerChange`, `planJoin`, `planReentry`, the same pin; `rotationFor` builds the input from a loaded game |
+| scorecard DEALS / OPENS, rotation dividers | `nextDealer` / `opensFor` / `rotationStarts` | given the score columns and join / re-entry rounds |
+| the circle's Dealer mark, "X deals round N" | `nextDealerFor` (`utils/seating.ts`) | given the same, through the Seating sheet |
+| Round saved: "Next: round 5 · X deals" | `nextDealLine` (`utils/reentrySeat.ts`) | "Meena deals again: Kiran is out" when the player due to deal is out |
+| Re-entry line, hint, warning, "Back in … left of X" | `utils/reentrySeat.ts` | "Sunil keeps seat 3 and deals round 5" when he deals; the hint says who gets the first card |
+| Add players notice | `joinSeatNotice` | "Tara sits at seat 5, between Kiran and Meena, and deals round 3" when she deals |
+| Offline / local games | `services/games.ts` via `dealerRotation` | the same rule; a local Points join keeps its round in `Game.joinedRounds` |
 | Shared scorecard page (`public/scorecard.html`), `get_game_bundle`, `public_scorecard` | stored dealers only | none |
-| Help (Order of players, Who deals first?), the seating tutorial's first step | copy | "moves up one seat" → "passes anticlockwise to the player who got the first open card" |
+| Help (Order of players, Who deals first?, joins, re-entries), the Players tip | copy | nobody's turn for the first open card is skipped; the dealer can deal twice running; newcomers sit after the last first card |
 
 Played rounds keep the dealer they were saved with; only the next deal follows the new rule. Pre-031 rounds with no
 stored dealer are still drawn with the old seat-order rule (`seatOrderDealer`), because that is who dealt them.
@@ -98,6 +102,10 @@ would be Tara; the round being played is pinned to Kiran with the Dealer-sheet o
 
 On the circle the newcomer used to appear between the dealer and the top (§11.2 item 3); now he appears one disc
 clockwise from the dealer (with seat 1 dealing, between Ravi and Priya, below Ravi on the right).
+
+**Since D148 (§4b) the anchor is last round's first card, not the dealer.** While that player is still in he is the
+dealer, so nothing above changes. A newcomer has not played a round, so the seats still show who got that card and
+nothing is pinned. Only a re-entry who played the last round and moves next to that player pins the round (§4b).
 
 ## 4b. Where a newcomer sits: Sree's rule (Nov 28, Q65 → D148)
 
@@ -148,24 +156,30 @@ Round 2: Meena deals, Kiran gets the first card.
 | **3. Kiran is out and Tara joins** | Tara sits in Kiran's place, on his left, and deals; Sunil gets the first card. | Tara gets the first card ✗ | Sunil deals, Tara sits on his left and gets cards last; Sunil loses his first card ✗ |
 | **4. Only Priya is left; she just got the first card; Sunil comes back** | Priya gets the first card again; Sunil deals. | Sunil sits on the dealer's right and can get the first card ✗ | Priya deals, Sunil gets the first card ✗ |
 
-### What has to change (all inside #189; 057 is applied nowhere yet, so it is edited, not a new migration)
+### What was built (all inside #189; 057 is applied nowhere yet, so it was edited, not a new migration)
 
-- **Server, 057:**
-  - `next_in_rotation` / `save_round` work from the first card, not the last dealer. Last round's first card is the
-    seat before its dealer among the players in for that round. The next first card is the next seat still in
-    before that, counting only players who played that round. The dealer is the first seat still in after it.
-  - `add_seated_player` and `reenter_player`'s default seat: on the left of the player who got last round's first
-    card, whether or not he is still in. Before round 1, unchanged.
-- **App:** the same rule in `utils/dealerRotation.ts` (`dealsAfter` becomes "first card after" plus "dealer for",
-  and `planJoin` / `planReentry` move with it), `utils/reentrySeat.ts` (the line can say "Tara deals round 3"), and
-  `utils/addPlayers.ts`'s join notice.
-- **Copy:** Help › Order of players and "Who deals first?", plus the Round saved line ("Meena deals again: Kiran is
-  out").
-- **Tests:**
-  - pgTAP 46 and the unit tests get cases 1–4.
-  - Maestro `smoke/16`: Zed out after round 1, so Sree deals round 2 again and Priya gets the first card.
-  - `smoke/16b`'s re-entry seats are re-checked against the rule.
-- Nothing else changes: no new screens, no signature changes, so old APKs keep working as §5 says.
+- **Who played a round.** A score row in that round, not counting a player who joined after it. A pool's rows are
+  already sparse (an out player has none). A Points newcomer gets zeros for the rounds before he joined, so his join
+  round is now kept in `game_players.reentered_round` (entries 1), as a pool late join's already was. The app reads
+  the same facts from the score columns, `poolSeats` and `Game.joinedRounds`.
+- **The rule (server `dealer_after_round`, app `dealerAfterRound`).** Round *r*'s first card is the seat before its
+  dealer among the players of round *r*. The next first card is the next seat below that played round *r* and is
+  in for *r* + 1, not counting a re-entry for *r* + 1. The first seat in above it deals. `current_dealer`,
+  `set_round_dealer`, `save_round` and `set_seating_order` all use it; the Dealer sheet's overrides and the 054 pin
+  work as before.
+- **Joins and re-entries.** The seat straight after last round's first card, in or out. A re-entry who is already
+  there (only out seats between) stays; a picked seat is honoured. Several newcomers read in pick order going up.
+- **One pin.** The seats are today's, so a re-entry who played the last round and moves next to its first-card player
+  would read as that player. When the plan worked out from today's seats differs from the dealer due, the round being
+  played is pinned to that dealer (Dealer-sheet override, follow), as 054 / 056 did. A newcomer never needs it.
+- **Copy.** Round saved: "Next: round 3 · Meena deals again: Kiran is out". Join notice: "Tara sits at seat 5,
+  between Kiran and Meena, and deals round 3" when she deals; otherwise "— left of the dealer" as before. Re-entry:
+  "Sunil keeps seat 3 and deals round 5" with the hint "… Priya gets the first card". Help › Order of players, Who
+  deals first?, adding players and re-entries; the Players tip.
+- **Tests.** The four cases above in pgTAP 46 and `tests/dealer-anticlockwise-057.test.ts`; `smoke/16` (Zed out:
+  Sree deals round 2 again, Priya gets the first card; back in, Zed deals it); `smoke/16b` re-checked against game U's
+  real scores (no change to what it asserts).
+- No new screens, no signature changes, so old APKs keep working as §5 says.
 
 ## 5. Old APKs
 
@@ -178,34 +192,35 @@ round is saved. Ship 057 and the APK together.
 
 ## 6. Rollback
 
-`supabase/rollback/rollback_057_dealer_anticlockwise.sql` puts back 052's `next_in_rotation`, 052's `save_round`,
-044's `set_seating_order`, 054's `add_seated_player` and 056's `reenter_player`, and drops `round_rule_dealer`.
-Rounds already saved keep the dealer they were saved with; seats already given stay where they are; a pin for the
-round being played is used once, as before. CI's rollback replay rolls 057 back first, checks the old bodies, then
+`supabase/rollback/rollback_057_dealer_anticlockwise.sql` puts back 052's `next_in_rotation`, `current_dealer`,
+`set_round_dealer` and `save_round`, 044's `set_seating_order`, 054's `add_seated_player`, 056's `reenter_player` and
+041's comment on `reentered_round`, and drops the eight 057 helpers. Safe to run twice; checked to restore every
+function body byte for byte. Rounds already saved keep the dealer they were saved with; seats already given stay
+where they are; a pin for the round being played is used once, as before. A Points player who joined while 057 was
+live keeps his join round in `reentered_round`; nothing before 057 reads it outside a pool. CI's rollback replay rolls 057 back first, checks the old bodies, then
 re-applies 057.
 
 ## 7. Tests
 
-- pgTAP `46_dealer_anticlockwise_057.sql`: the six-round table above, `round_rule_dealer`, `next_in_rotation` (in the
-  rotation, out of it, wrapping), a join after round 1 with the dealer at the last seat (seat, pin, the next five
-  dealers), a pool skip, same signatures. The older files are moved to the new rule where they assert who deals or
-  where someone sits: 05, 21, 26, 32, 35, 38, 43, 44 (joins: seat after the dealer, two joins in a row, dealer at
-  seat 1 and at the last seat, a kept Dealer-sheet pick, pool) and 45 (re-entries: default move with the pin, Keep
-  seat, a picked seat, the dealer at the last seat, already on the dealer's left with an out seat between; its §10.6
-  table is mirrored to SK HG VR PK AS so every case still tests what it was written for).
-- Unit: `tests/dealer-anticlockwise-057.test.ts` (the table through `nextDealer`, the pool skip, Tara's join and a
-  re-entry, the copy, joiners seated last pick first, the migration files) plus the dealer, Dealer-sheet, join,
-  re-entry, circle and volume tests moved to the new rule.
+- pgTAP `46_dealer_anticlockwise_057.sql` (77 tests): the helpers' shape and grants, `round_rule_dealer`, `seat_walk`,
+  the six-round table, **the four cases of §4b** (each checks the seats, who deals round 3, who gets its first card,
+  and who deals round 4), a join after round 1 with nothing pinned, a pool skip (the dealer deals again), a Dealer-
+  sheet pick followed through, same signatures. The older files are moved to the rule where they assert who deals or
+  where someone sits: 21 (rounds 4–6 now score everyone, so the newcomer has played), 32, 35, 38, 43, 44 (joins:
+  seat after the first card, two joins in a row, pool) and 45 (re-entries: the default move with the pin, Keep seat,
+  a picked seat, the first card at the last seat, already in place with an out seat between).
+- Unit: `tests/dealer-anticlockwise-057.test.ts` (the table, the four cases through the same functions the screens
+  use, the re-entry pin, the copy, the migration files) plus the D70 join, D139 re-entry and Dealer-sheet tests moved
+  to the rule; the game U test now runs on the seed's real scores.
 - Seeds keep their saved dealers (played rounds never change); only the next deal follows 057. Game U
-  (`seed-e2e.sql`) was dealt Sree, Alpha, Bravo, so Alpha deals round 4 and, with Alpha out, Sree deals round 5;
-  game F's round 30 was dealt by seat 10, so seat 9 deals round 31.
-- Maestro: `smoke/16` (Zed out, so Priya deals round 2; Zed keeps seat 4, already on her left), `smoke/16b` (Sree
-  deals round 5; Charlie keeps seat 4; the second re-entry is now Golf, seat 8 → 2, because Bravo is already on
-  Sree's left; the strip tap is Echo → seat 7, then Sree; Hotel from Standings to seat 2), `full/32` (seat 3 deals
-  round 2, so the newcomers take seats 4–5), `full/51` (Test Hotel deals round 31: seat 9, then seat 10 after the
-  reorder). `smoke/19`, `smoke/24`, `full/52` assert round 1 only (seat 1 deals) and do not change; `smoke/23`
-  asserts the sheet with patterns, not names. `ci/volume/run-volume.mjs` accepts either direction for the dealer
-  chain so staging passes before and after 057 is applied.
+  (`seed-e2e.sql`) was dealt Sree, Alpha, Bravo, so Alpha deals round 4; with Alpha..Charlie out after it, Foxtrot
+  gets round 5's first card and Sree deals. Game F's round 30 was dealt by seat 10, so seat 9 deals round 31.
+- Maestro: `smoke/16` (Zed out: "Next: round 2 · Sree deals again: Zed is out"; Zed keeps seat 4 and deals round 2
+  once back in), `smoke/16b` (Sree deals round 5; Charlie keeps seat 4; Golf seat 8 → 2; the strip tap is Echo →
+  seat 7, then Sree; Hotel from Standings to seat 2), `full/32` (seat 3 got round 1's first card, so the newcomers take
+  seats 4–5), `full/51` (Test Hotel deals round 31: seat 9, then seat 10 after the reorder). `smoke/19`, `smoke/24`,
+  `full/52` assert round 1 only (seat 1 deals) and do not change; `smoke/23` asserts the sheet with patterns, not
+  names. `ci/volume/run-volume.mjs` checks the chain on a race with nobody out, where both rules agree.
 
 ## 8. Questions for Sree (each with the default built)
 
@@ -215,3 +230,9 @@ re-applies 057.
 2. **A player added after Start but before round 1 is saved still takes the last seat** — the new top, who gets the
    first open card of round 1 and deals round 2. Default: unchanged (the order is still being set; the admin can move
    him in Order of players).
+3. **A Dealer-sheet pick for the round being played, then a newcomer joins.** Default: he still sits after last
+   round's first card (rule 4 as written), and the picked dealer deals.
+4. **Two re-entries between the same rounds, the first of whom moved.** Default: the second sits straight after the
+   first (both after the first-card player, the later one further round), and the first one's pin stays.
+5. **Undo of a re-entry.** Default: his seat stays where the re-entry put it (no seat history, D50); the pin set by
+   the re-entry stays for the round being played.
