@@ -7,10 +7,8 @@ import { SeatAvatar } from '@/components/ui/SeatAvatar';
 import { ReentrySeatPanel } from '@/components/game/ReentrySeatPanel';
 import { spacing, useAppTheme } from '@/constants/theme';
 import type { Game } from '@/types/game';
-import { nextDealer } from '@/utils/dealerRotation';
-import { playedRounds } from '@/utils/editRound';
 import { AfterRound, isOut, playersIn, poolTotal, reentryBlock, ReentryBlock, reentryOn, reentryScore, seatOf } from '@/utils/pool';
-import { backInLine, reentryTable, roundSavedSummary, shortNames } from '@/utils/reentrySeat';
+import { backInLine, nextDealLine, roundSavedSummary, shortNames } from '@/utils/reentrySeat';
 
 /** What a row says instead of Re-enter when the player cannot come back. */
 const BLOCKED: Partial<Record<ReentryBlock, string>> = { used: 'no re-entries left', off: 're-entries off' };
@@ -52,8 +50,6 @@ export function RoundSavedSheet({ visible, game, summary, nameOf, labelOf, onRee
 
   const inIds = playersIn(game);
   const oneLeft = inIds.length === 1;
-  const rounds = playedRounds(game.scores);
-  const dealer = nextDealer(reentryTable(game), rounds);
   const outNow = summary.outThisRound.filter((id) => isOut(seatOf(game, id))).length;
   const at = reentryOn(game.settings) ? reentryScore(game) : null;
 
@@ -63,7 +59,7 @@ export function RoundSavedSheet({ visible, game, summary, nameOf, labelOf, onRee
       <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }} testID="after-next">
         {oneLeft
           ? `Only ${short(inIds[0])} is left. Complete the pool, or re-enter someone to keep playing.`
-          : `Next: round ${rounds + 1}${dealer ? ` · ${short(dealer)} deals` : ''}`}
+          : nextDealLine(game, short)}
       </Text>
       <Text variant="bodySmall" style={{ color: colors.onSurface }} accessibilityLabel={roundSavedSummary(outNow, inIds.length, at)} testID="after-summary">
         <Text style={[styles.bold, { color: outNow ? colors.loss : colors.onSurface }]}>{outNow ? `${outNow} out` : 'Nobody out'}</Text>

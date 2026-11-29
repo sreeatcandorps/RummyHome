@@ -8,7 +8,8 @@ import { SeatingTutorial } from '@/components/tutorial/SeatingTutorial';
 import { useTutorial } from '@/hooks/useTutorial';
 import { MAX_CONTENT_WIDTH, radius, spacing, useAppTheme } from '@/constants/theme';
 import { useLayout } from '@/hooks/useLayout';
-import type { DealerOverride } from '@/types/game';
+import type { DealerOverride, Game } from '@/types/game';
+import type { Entered } from '@/utils/dealerRotation';
 import {
   clearOrder,
   displayOrder,
@@ -30,16 +31,19 @@ export type { SeatingPlayer } from '@/components/game/OrderOfPlayers';
  * Order of players, mid-game (⋮ menu, admins, Active games): a full page since the circle (D138), over the
  * scorecard. The same circle as the New game step, opened with today's order already numbered so one move is one
  * tap and one arrow. The Dealer mark is who deals the round being played under the order on screen — the
- * scorecard's own rule (the seat after the last round's dealer, or the Dealer sheet's pick). Nothing is written
+ * scorecard's own rule (057: from the last round's first card, or the Dealer sheet's pick). Nothing is written
  * until Done; Clear takes every number back; Cancel (or the phone's Back) saves nothing.
  */
-export function SeatingSheet({ visible, players, pool, dealerIds, nextDealerOverride, roundCount, meId, onDismiss, onSave }: {
+export function SeatingSheet({ visible, players, pool, dealerIds, nextDealerOverride, scores, entered, roundCount, meId, onDismiss, onSave }: {
   visible: boolean;
   /** Seated players in today's order. */
   players: SeatingPlayer[];
   pool: boolean;
   dealerIds?: (string | null | undefined)[] | null;
   nextDealerOverride?: DealerOverride | null;
+  /** Who played each round (057, D148): the score columns and the join / re-entry rounds. */
+  scores?: Game['scores'];
+  entered?: Record<string, Entered>;
   roundCount: number;
   meId?: string | null;
   onDismiss: () => void;
@@ -68,7 +72,7 @@ export function SeatingSheet({ visible, players, pool, dealerIds, nextDealerOver
 
   const outIds = useMemo(() => new Set(players.filter((player) => player.out).map((player) => player.id)), [players]);
   const complete = orderComplete(draft);
-  const dealsNext = complete ? nextDealerFor(displayOrder(draft), dealerIds, roundCount, outIds, nextDealerOverride) : undefined;
+  const dealsNext = complete ? nextDealerFor(displayOrder(draft), dealerIds, roundCount, outIds, nextDealerOverride, { scores, entered }) : undefined;
   const changed = orderChanged(draft);
   const note = midGameSeatingNote(roundCount);
   // D74: the steps open from Show me only.

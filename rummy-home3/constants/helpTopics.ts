@@ -171,7 +171,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
         bullets: [
           'From the scorecard ⋮ › **Players · Admins › Add new player** the same screen opens in add mode. **Total** is how many will be playing: the faces already in the game plus the ones ringed yellow you are adding now. Admins who do not play are not counted.',
           'Tap a player below to add them; they get 0 for every round already played. **Return to game** seats everyone you added.',
-          'Once a round is played, a new player sits to the dealer\u2019s left and deals last. The line above **Return to game** names the seat, for example "Ravi sits at seat 4, between Anu and Bala — left of the dealer." To seat them elsewhere, use ⋮ › **Order of players** afterwards.',
+          'Once a round is played, a new player sits on the left of whoever got the last round\u2019s first open card, who deals (if he is out, the newcomer deals). The line above **Return to game** names the seat, for example "Ravi sits at seat 4, between Anu and Bala — left of the dealer." Move them with ⋮ › **Order of players**.',
           'The × on a face removes a player only while every one of their round scores is 0. Once they have a score, edit the round first.',
         ],
       },
@@ -192,12 +192,13 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
           'Draw a card each for the seating position.',
           'Tap players from the highest card to the lowest, in that order. The first tap goes to the top with the highest seat number, the next sits to its left, and so on round; the last tap is **seat 1**, one step right of the top.',
           'The table is a circle of initials. Each tap shows the full name and Player ID in the middle for a moment.',
-          'Seat 1 deals round 1 and is marked **Dealer**. The deal goes anticlockwise: the highest seat gets the first open card. Every round the deal moves up one seat, and the open card goes to the seat before the dealer. The scorecard columns follow the seats, seat 1 first.',
+          'Seat 1 deals round 1 and is marked **Dealer**. The deal goes anticlockwise: the highest seat gets the first open card and deals round 2, then the seat below it, and so on. The scorecard columns follow the seats, seat 1 first.',
+          'Nobody\u2019s turn for the first open card is skipped. If the player due to deal is out of a pool, the next one still in on his left deals, even twice running. A new or returning player never gets it in his first round.',
           'Wrong tap? Tap the latest player again to take the number back.',
           'Once everyone is numbered, tap a player and use the ▲ ▼ arrows to move them one seat; tap them again to deselect. The arrows show in the middle of the circle, for the selected player only; the top seat has no ▲ and the lowest seat has no ▼.',
           '**Clear** removes every number. Every player needs a seat before **Next** (or **Start** when no co-admin step follows).',
           'Mid-game, admins open the same screen from the scorecard ⋮ › **Order of players**. It opens as a full page, prefilled, with **Dealer** on whoever deals next; **Done** saves it, the Log records it, played rounds keep their dealer and the next deal follows the new order.',
-          'Someone joins mid-game: they sit to the dealer\'s left, so they deal last. The dealer still deals this round, and nobody else\'s turn moves. Move them from Order of players if the table sat them elsewhere. A pool player who is out keeps the seat; the deal and the open card skip it.',
+          'Someone joins mid-game: they sit on the left of whoever got the last round\'s first open card, so nobody\'s turn for it moves. They get it only after playing a round. Move them from Order of players if the table sat them elsewhere. A pool player who is out keeps the seat; the deal and the open card skip it.',
         ],
       },
       {
@@ -210,7 +211,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     ],
     tricky: [
       { id: 'not-in-list', q: 'The person I want is not in the list.', a: 'They are not in your My players yet. **Find in database** if they have an account (by their Player ID), **Add by initials** if they do not. Both seat them in this game at once.' },
-      { id: 'who-deals', q: 'Who deals first?', a: 'Seat 1 in the **Order of players** you set before Start: the lowest card, the last player you tapped. Every round the deal moves up one seat and the open card goes to the seat before the dealer; played rounds keep their dealer.' },
+      { id: 'who-deals', q: 'Who deals first?', a: 'Seat 1 in the **Order of players** you set before Start: the lowest card, the last player you tapped. Then the player who got the first open card deals next; if he is out of a pool, the next player still in on his left deals. Played rounds keep their dealer.' },
       { id: 'twenty', q: 'Why can I not add a 21st player?', a: 'A game holds up to 20 players. Start a second game for the rest.' },
     ],
     alsoSee: ['game-type', 'add-players', 'my-players', 'scorecard'],
@@ -324,7 +325,8 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
         title: 'Pool',
         bullets: [
           'The limit line under the title (**Limit 101 · 100 in, 101 out**) and the number out. A player at or past the limit is [OUT]; **Re-enter** (admins) brings them back at the re-entry score — the highest score still in, or that plus 1 (the game\u2019s **Re-entry score** setting).',
-          'A player who re-enters sits on the dealer\u2019s left unless you pick another seat: the line above **Re-enter at** names the seat and the two players beside it. After a round, the **Round saved** sheet lists everyone who is out, with Re-enter on each row.',
+          'A player who re-enters sits on the left of whoever got the last round\u2019s first open card unless you pick another seat: the line above **Re-enter at** names the seat and the two players beside it. He never gets the first open card in his first round back; if the seat before his is out, he deals.',
+          'After a round, the **Round saved** sheet lists everyone who is out, with Re-enter on each row.',
           'The re-entry round shows that score with ↺ beside it (105 → ↺106); the typed score is kept but not shown. That player\u2019s cells in the rounds above turn grey; the ↺ row and everything after keep their normal colours. Tap a round number to edit that round.',
           '**Standings** list everyone by points left; drops left count down from the Full count. Portrait: the table is a card of at most five round rows, newest at the bottom (swipe inside it for earlier rounds); Standings take the rest. Landscape: the full table alone.',
           '**Complete** asks once in a dialog; a pool then goes to **Awards** and on to the Final screen. The Completed scorecard shows the Awards block (or **Give awards** while they are not given).',
