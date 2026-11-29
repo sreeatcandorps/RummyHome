@@ -26,7 +26,7 @@ import { REQUEST_TIMEOUT_MS, withTimeout } from '@/utils/withTimeout';
 import { GAME_SIZE_MESSAGE, MAX_SEATED_PLAYERS, SEATED_PLAYER_LIMIT } from '@/constants/limits';
 import { localGameGuard, localRoundsGuard } from '@/utils/guardrails';
 import { BundleSeatRow, dealerIdsFrom, GameBundle, isGameBundle, legacyScoreRows, ResultCandidate, totalsAsScoreRows } from '@/utils/bundles';
-import { DealerChange, dealsAfter, nextDealer, planDealerChange, planJoin, plannedDealer, rotationOf, withDealer } from '@/utils/dealerRotation';
+import { DealerChange, dealerAfterRound, nextDealer, planDealerChange, planJoin, plannedDealer, rotationFor, rotationOf, withDealer } from '@/utils/dealerRotation';
 import { planGameReentry } from '@/utils/reentrySeat';
 import { deletionFromRow } from '@/utils/deletedGames';
 import { queryCache } from '@/utils/queryCache';
@@ -142,6 +142,9 @@ export const legacyGameFromServer = (
           entries: typeof m.entries === 'number' ? m.entries : 1,
         }]))
       : undefined,
+    joinedRounds: game.game_type === 'pool'
+      ? undefined
+      : Object.fromEntries(seated.filter((m) => typeof m.reentered_round === 'number').map((m) => [m.profile_id, m.reentered_round as number])),
     spectators: memberships.filter((membership) => membership.role === 'spectator').map((membership) => membership.profile_id),
     adminIds: memberships.filter((membership) => membership.role === 'game_admin').map((membership) => membership.profile_id),
     unseatedAdminIds: memberships
@@ -875,16 +878,18 @@ export const gamesService = {
         updatedScores[key][roundIndex] = score.value;
       });
 
-      // A new round is dealt by the seat before the last dealer (057, anticlockwise); an edited round keeps its dealer.
+      // A new round is dealt by the rule (057, D148: from the last round's first card); an edited round keeps its dealer.
       const newRound = roundIndex >= liveRounds || !game.dealerIds?.[roundIndex];
-      const rotation = { ...game, outIds: isPoolGame(game) ? new Set(playersOut(game)) : null };
+      const rotation = rotationFor(game, isPoolGame(game) ? new Set(playersOut(game)) : null);
       const dealerIds = newRound ? withDealer(game.dealerIds, roundIndex, nextDealer(rotation, roundIndex)) : game.dealerIds;
       // 052: the Dealer-sheet override is for this round only; "this round only" carries the planned seat one round on.
       let nextDealerOverride = game.nextDealerOverride ?? null;
       if (newRound && nextDealerOverride && nextDealerOverride.round <= input.roundNumber) {
         const planned = plannedDealer(rotation, roundIndex);
         const used = nextDealerOverride.round === input.roundNumber && rotationOf(rotation).includes(nextDealerOverride.playerId);
-        const chained = used && nextDealerOverride.keepsSequence ? dealsAfter(rotation, planned) : undefined;
+        const chained = used && nextDealerOverride.keepsSequence
+          ? dealerAfterRound({ ...rotation, scores: updatedScores, dealerIds }, input.roundNumber, planned)
+          : undefined;
         nextDealerOverride = chained ? { playerId: chained, round: input.roundNumber + 1, keepsSequence: false } : null;
       }
       const updatedGame = { ...game, scores: updatedScores, currentRound: input.roundNumber + 1, dealerIds, nextDealerOverride };
@@ -1163,8 +1168,8 @@ export const gamesService = {
     }
 
     if (!isSupabaseConfigured) {
-      // 054 (D70), 057: the dealer's left (the seat after the dealer) once rounds exist, as add_seated_player does.
-      const rotation = { ...game, outIds: isPoolGame(game) ? new Set(playersOut(game)) : null };
+      // 054 (D70), 057 (D148): straight after whoever got the last round's first card, as add_seated_player does.
+      const rotation = rotationFor(game, isPoolGame(game) ? new Set(playersOut(game)) : null);
       const join = planJoin(rotation, playedRounds(game.scores), profileId);
       const updated: Game = { ...game, players: join.players, nextDealerOverride: join.nextDealerOverride };
       // Joining mid-game: every round already played is an explicit 0 for them.
@@ -1174,6 +1179,8 @@ export const gamesService = {
       const played = updated.scores[profileId].length;
       if (isPoolGame(game) && played > 0) {
         updated.poolSeats = { ...(game.poolSeats ?? {}), [profileId]: { outRound: null, reenteredRound: played + 1, reentryScore: lateEntryScore(game), entries: 1 } };
+      } else if (played > 0) {
+        updated.joinedRounds = { ...(game.joinedRounds ?? {}), [profileId]: played + 1 };
       }
       await storage.updateGame(updated);
       await playersService.rememberTogether(game.createdBy ?? profileId, [profileId]).catch(() => {});
@@ -1355,7 +1362,7 @@ export const gamesService = {
     const roundCount = Math.max(0, ...Object.values(game.scores).map((column) => column?.length ?? 0));
     if (change.round < 1 || change.round > roundCount + 1) throw new Error(`Round ${change.round} has not been played.`);
     if (!isSupabaseConfigured) {
-      const rotation = { ...game, outIds: isPoolGame(game) ? new Set(playersOut(game)) : null };
+      const rotation = rotationFor(game, isPoolGame(game) ? new Set(playersOut(game)) : null);
       if (!rotationOf(rotation).includes(change.dealerId)) throw new Error(`That player is not at the table for round ${change.round}.`);
       const plan = planDealerChange(rotation, roundCount, change);
       const updated: Game = { ...game, dealerIds: plan.dealerIds, nextDealerOverride: plan.nextDealerOverride };

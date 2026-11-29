@@ -41,7 +41,7 @@ import { emailsService } from '@/services/emails';
 import { radius, spacing, useAppTheme } from '@/constants/theme';
 import { ADD_NEW_PLAYERS, ADD_PLAYERS_TITLE, addedNowLine, FIND_IN_DATABASE, FROM_DATABASE_ACCESSIBILITY, joinSeatNotice, nextLabel, returnButtonLabel, totalLabel } from '@/utils/addPlayers';
 import { playedRounds } from '@/utils/editRound';
-import { joinOrder } from '@/utils/dealerRotation';
+import { joinOrder, rotationFor } from '@/utils/dealerRotation';
 import { isPoolGame, playersOut } from '@/utils/pool';
 
 type Pick = DraftPick;
@@ -274,10 +274,8 @@ export default function NewGame() {
     if (!game) return null;
     const names = new Map(selected.map((p) => [p.id, p.name]));
     const table = {
+      ...rotationFor(game, isPoolGame(game) ? new Set(playersOut(game)) : null),
       players: game.players.filter((id) => savedIds.has(id)),
-      dealerIds: game.dealerIds,
-      outIds: isPoolGame(game) ? new Set(playersOut(game)) : null,
-      nextDealerOverride: game.nextDealerOverride,
     };
     return joinSeatNotice(table, playedRounds(game.scores), staged.filter((p) => !savedIds.has(p.id)), (id) => names.get(id) ?? '?');
   }, [game, selected, staged, savedIds]);

@@ -40,9 +40,11 @@ const listNames = (names: string[]) => (names.length < 2 ? names.join('') : `${n
 /**
  * 054 (D70) — the notice above Return to game once rounds have been played, naming the seat before
  * it is taken (Sree, Nov 21: "his seat is going to be so-and-so number … in between these two
- * people"): "Ravi sits at seat 4, between Anu and Bala — left of the dealer." Several newcomers sit
- * side by side straight after the dealer in the order they were picked (seated in `joinOrder`). Null
- * before round 1 (they take the last seat) or when nobody new is picked.
+ * people"): "Ravi sits at seat 4, between Anu and Bala — left of the dealer." 057 (D148): the seat is
+ * straight after whoever got the last round's first card; when that player is out the newcomer deals:
+ * "Tara sits at seat 5, between Kiran and Meena, and deals round 3." Several newcomers sit side by side
+ * in the order they were picked (seated in `joinOrder`). Null before round 1 (they take the last seat)
+ * or when nobody new is picked.
  */
 export function joinSeatNotice(
   game: Parameters<typeof planJoin>[0],
@@ -56,7 +58,7 @@ export function joinSeatNotice(
   for (const joiner of joinOrder(joiners, roundCount)) {
     const plan = planJoin(table, roundCount, joiner.id);
     dealer = plan.dealer;
-    table = { ...table, players: plan.players, nextDealerOverride: plan.nextDealerOverride };
+    table = { ...table, players: plan.players, nextDealerOverride: plan.nextDealerOverride, entered: plan.entered };
   }
   if (!dealer) return null;
   const ring = table.players;
@@ -67,6 +69,11 @@ export function joinSeatNotice(
   const who = listNames(joiners.map((joiner) => joiner.name));
   const where = joiners.length === 1 ? `${who} sits at seat ${seat}` : `${who} sit at seats ${seat}–${seat + joiners.length - 1}`;
   const between = left === right ? '' : `, between ${nameOf(left)} and ${nameOf(right)}`;
+  const newDealer = joiners.find((joiner) => joiner.id === dealer);
+  if (newDealer) {
+    const deals = `deals round ${roundCount + 1}`;
+    return joiners.length === 1 ? `${where}${between}, and ${deals}.` : `${where}${between}; ${newDealer.name} ${deals}.`;
+  }
   return `${where}${between} — left of the dealer.`;
 }
 

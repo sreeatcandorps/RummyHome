@@ -64,6 +64,8 @@ export type Game = {
   awardNote?: AwardNote | null;
   /** Pool (041): per-seat out / re-entry state. */
   poolSeats?: Record<string, PoolSeat>;
+  /** Points (057): the round a player added after round 1 joined for; his zeros before it are not rounds he played. */
+  joinedRounds?: Record<string, number>;
   spectators?: string[];
   adminIds?: string[];
   /** Game admins with no score column. */

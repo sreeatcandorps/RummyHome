@@ -1,5 +1,5 @@
 import { gameLabelOf, screenTitle } from '@/utils/gameLabel';
-import { dealerForRound, nextDealer, opensFor, rotationStarts } from '@/utils/dealerRotation';
+import { dealerForRound, nextDealer, opensFor, rotationFor, rotationStarts } from '@/utils/dealerRotation';
 import { DEALER_MENU_ITEM } from '@/utils/dealerSheet';
 import React from 'react';
 import { AppState, View, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
@@ -446,11 +446,10 @@ export default function GameScreen() {
   const seats = players;
   // 031: the deal follows the actual rotation (stored per round); a player added mid-game lengthens the next rotation.
   // 052 (D58, D60): a pool seat that is out is skipped; the Dealer sheet's override names who really deals.
+  // 057 (D148): who played each round (the score columns, join and re-entry rounds) decides the next first card.
   const rotation = {
+    ...rotationFor(game, pool ? new Set(seats.filter((seat) => seatOf(game, seat.id)?.outRound).map((seat) => seat.id)) : null),
     players: seats.map((seat) => seat.id),
-    dealerIds: game.dealerIds,
-    outIds: pool ? new Set(seats.filter((seat) => seatOf(game, seat.id)?.outRound).map((seat) => seat.id)) : null,
-    nextDealerOverride: game.nextDealerOverride,
   };
   const dealerIdForRound = (roundIndex: number) => dealerForRound(rotation, roundIndex);
   const nextDealerId = game.isComplete ? undefined : nextDealer(rotation, maxRounds);
@@ -939,6 +938,8 @@ export default function GameScreen() {
         players={seats.map((seat) => ({ id: seat.id, name: seat.name, label: initialsFor(seat.id), outRound: pool ? seatOf(game, seat.id)?.outRound ?? null : null }))}
         dealerIds={game.dealerIds}
         nextDealerOverride={game.nextDealerOverride}
+        scores={game.scores}
+        entered={rotation.entered}
         roundCount={maxRounds}
         onDismiss={() => setDealerSheet(false)}
         onSave={async (change) => {
@@ -953,6 +954,8 @@ export default function GameScreen() {
         pool={pool}
         dealerIds={game.dealerIds}
         nextDealerOverride={game.nextDealerOverride}
+        scores={game.scores}
+        entered={rotation.entered}
         roundCount={maxRounds}
         onDismiss={() => setSeating(false)}
         onSave={async (order) => {

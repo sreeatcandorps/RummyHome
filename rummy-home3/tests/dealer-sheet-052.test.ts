@@ -113,5 +113,5 @@ test('052 the pieces are wired: menu item, DEALS badge opens the sheet, OPENS ta
   assert.match(service, /nextDealerOverride: game\.next_dealer_profile_id/);
   const help = read('constants/helpTopics.ts');
   assert.match(help, /item: 'Dealer', does: 'Pick any round/);
-  assert.match(help, /Someone joins mid-game: they sit to the dealer\\'s left, so they deal last/);
+  assert.match(help, /Someone joins mid-game: they sit on the left of whoever got the last round\\'s first open card/);
 });

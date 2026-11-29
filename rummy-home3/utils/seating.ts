@@ -1,5 +1,5 @@
-import type { DealerOverride } from '@/types/game';
-import { nextDealer } from '@/utils/dealerRotation';
+import type { DealerOverride, Game } from '@/types/game';
+import { Entered, nextDealer } from '@/utils/dealerRotation';
 
 /**
  * Order of players (PR 21 as "Seating order"; PR 24 reshaped it on Sree's v11 feedback). The order
@@ -210,11 +210,20 @@ export function seatRowLabel(input: { seat: number | null; name: string; dealsNe
 }
 
 /**
- * Who deals next under the order being built: the seat before the last saved round's dealer in that
- * order (057, anticlockwise; no rounds → seat 1). A pool skips players who are out, as `save_round` does.
- * A Dealer-sheet override for the round being played wins while it names a seat still in (052
- * `current_dealer`), so the mark on the circle is the dealer the scorecard shows.
+ * Who deals next under the order being built (057, D148; no rounds → seat 1): the scorecard's rule worked out
+ * in that order — last round's first card is the seat before its dealer, the next first card the next seat
+ * below that played the round, and the first seat still in above it deals. `played` carries the score
+ * columns and join / re-entry rounds (absent: everyone in played). A Dealer-sheet override for the round being
+ * played wins while it names a seat still in (052 `current_dealer`), so the mark on the circle is the dealer
+ * the scorecard shows.
  */
-export function nextDealerFor(order: readonly string[], dealerIds: (string | null | undefined)[] | null | undefined, roundCount: number, outIds: ReadonlySet<string> = new Set(), override?: DealerOverride | null): string | undefined {
-  return nextDealer({ players: [...order], dealerIds, outIds, nextDealerOverride: override ?? null }, roundCount);
+export function nextDealerFor(
+  order: readonly string[],
+  dealerIds: (string | null | undefined)[] | null | undefined,
+  roundCount: number,
+  outIds: ReadonlySet<string> = new Set(),
+  override?: DealerOverride | null,
+  played?: { scores?: Game['scores'] | null; entered?: Record<string, Entered> | null },
+): string | undefined {
+  return nextDealer({ players: [...order], dealerIds, outIds, nextDealerOverride: override ?? null, scores: played?.scores, entered: played?.entered }, roundCount);
 }

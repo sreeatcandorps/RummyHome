@@ -6,7 +6,7 @@ import type { Game } from '../types/game';
 import { nextDealer, planReentry } from '../utils/dealerRotation';
 import { afterRound } from '../utils/pool';
 import { revealOffset } from '../utils/sheetScroll';
-import { backInLine, planGameReentry, reentrySeatHint, reentrySeatLine, reentrySeatWarning, roundSavedSummary, seatLeftOf, shortNames } from '../utils/reentrySeat';
+import { backInLine, nextDealLine, planGameReentry, reentrySeatHint, reentrySeatLine, reentrySeatWarning, roundSavedSummary, seatLeftOf, shortNames } from '../utils/reentrySeat';
 
 // design-review-2 §10.6 / D139, mirrored for 057 (the deal moves anticlockwise). Seats 1 Sree · 2 Harish (out) ·
 // 3 Venkat (out) · 4 Priya · 5 Anil; rounds 1-2 dealt by Sree and Anil, so Priya deals round 3 (the pictures'
@@ -36,8 +36,9 @@ test('D139 planReentry: Keep seat 2 is today\'s behaviour; a tap on a name sits 
   const keep = planReentry(table(), 2, 'H', 1);
   assert.deepEqual(keep.players, SEATS);
   assert.equal(keep.dealersLeft, false);
-  assert.equal(keep.opens, 'H', 'only Venkat (out) between him and Priya: he gets the open card');
-  assert.equal(keep.firstDeal, 4, 'he deals straight after coming back');
+  assert.equal(keep.dealer, 'H', 'D148: Sree is due the first card and Harish is the first seat in on his left, so he deals');
+  assert.equal(keep.opens, 'S', 'never the first card in his first round back');
+  assert.equal(keep.firstDeal, 3, 'he deals straight after coming back');
   assert.equal(keep.nextDealerOverride, null, 'no pin: the plan is unchanged');
 
   assert.equal(seatLeftOf(SEATS, 'H', 'A'), 4);
@@ -73,12 +74,12 @@ test('D139 planReentry: the dealer at the last seat → the seat after him, roun
 test('D139 planReentry: two re-entries in a row sit side by side; a Dealer-sheet override is the dealer', () => {
   const first = planReentry(table(), 2, 'H');
   const second = planReentry({ ...table(first.players, ['V']), nextDealerOverride: first.nextDealerOverride }, 2, 'V');
-  assert.deepEqual(second.players, ['S', 'P', 'V', 'H', 'A'], 'Venkat sits between the dealer and Harish');
-  assert.equal(second.dealer, 'P');
+  assert.deepEqual(second.players, ['S', 'P', 'H', 'V', 'A'], 'Venkat sits after Harish, still between the dealer and Anil (as reenter_player does)');
+  assert.equal(second.dealer, 'P', 'the pin from the first re-entry');
 
   const sheet = planReentry({ ...table(), nextDealerOverride: { playerId: 'S', round: 3, keepsSequence: false } }, 2, 'H');
   assert.equal(sheet.dealer, 'S', 'Sree really deals round 3 (D60)');
-  assert.deepEqual(sheet.players, SEATS, 'seat 2 is Sree\'s left: Harish is already there');
+  assert.deepEqual(sheet.players, ['S', 'V', 'P', 'H', 'A'], 'he still sits after round 2\'s first card (Priya)');
 });
 
 test('D139 the seat line names the seat and the two players still in beside it; another seat warns, never refuses', () => {
@@ -94,8 +95,8 @@ test('D139 the seat line names the seat and the two players still in beside it; 
   assert.equal(reentrySeatHint(anil, 'H', out, 96, short), null);
 
   const keep = planReentry(table(), 2, 'H', 1);
-  assert.equal(reentrySeatLine(keep, 'H', out, short), 'Harish keeps seat 2, between Sree and Priya.', 'Venkat is out, so not named');
-  assert.equal(reentrySeatWarning(keep, 'H', short), 'Not the dealer\'s left: Harish opens round 3 and deals round 4.');
+  assert.equal(reentrySeatLine(keep, 'H', out, short), 'Harish keeps seat 2, between Sree and Priya, and deals round 3.', 'Venkat is out, so not named');
+  assert.equal(reentrySeatWarning(keep, 'H', short), 'Not the dealer\'s left: Sree opens round 3, Harish deals round 3.');
 
   const there = planReentry(table(['S', 'A', 'V', 'H', 'P'], ['V', 'H'], ['S', 'P']), 2, 'H');
   assert.equal(reentrySeatLine(there, 'H', out, short), 'Harish keeps seat 4 — already left of the dealer.');
@@ -108,40 +109,46 @@ test('D139 smoke/16b (game U): the seat lines the flow asserts are what the help
   const names: Record<string, string> = { S: 'Sree Test', A: 'Test Alpha', B: 'Test Bravo', C: 'Test Charlie', D: 'Test Delta', E: 'Test Echo', F: 'Test Foxtrot', G: 'Test Golf', H: 'Test Hotel', I: 'Test India', J: 'Test Juliet', K: 'Test Kilo' };
   const name = shortNames(ids, (id) => names[id]);
   const earlier = ['G', 'H', 'I', 'J', 'K'];
-  // The seed's three rounds keep their dealers (Sree, Alpha, Bravo); 057 deals round 4 to Alpha, the seat before Bravo.
-  assert.equal(nextDealer({ players: ids, dealerIds: ['S', 'A', 'B'] }, 3), 'A');
-  const at = (players: string[], out: string[], nextDealerOverride: ReturnType<typeof planReentry>['nextDealerOverride'] = null) =>
-    ({ players, dealerIds: ['S', 'A', 'B', 'A'], outIds: new Set(out), nextDealerOverride });
+  // The seed: Golf..Kilo out in round 1; three rounds dealt by Sree, Alpha, Bravo. 057 deals round 4 to Alpha
+  // (Alpha got round 3's first card, Sree gets round 4's).
+  const scores: Record<string, number[]> = { S: [0, 0, 0], A: [30, 30, 20], B: [30, 30, 20], C: [30, 30, 20], D: [5, 5, 5], E: [5, 5, 5], F: [5, 5, 5] };
+  earlier.forEach((id) => { scores[id] = [130]; });
+  const poolSeats: Record<string, ReturnType<typeof seat>> = Object.fromEntries(ids.map((id) => [id, seat(earlier.includes(id) ? 1 : null)]));
+  const seeded = { players: ids, scores, poolSeats, dealerIds: ['S', 'A', 'B'], nextDealerOverride: null } as unknown as Game;
+  assert.equal(nextDealLine(seeded, name), 'Next: round 4 · Test Alpha deals');
+  // Round 4 (Alpha deals): Alpha, Bravo and Charlie drop and are out at 105.
+  const round4 = { ...scores, S: [...scores.S, 0], A: [...scores.A, 25], B: [...scores.B, 25], C: [...scores.C, 25], D: [...scores.D, 5], E: [...scores.E, 5], F: [...scores.F, 5] };
+  let game = { ...seeded, scores: round4, dealerIds: ['S', 'A', 'B', 'A'], poolSeats: { ...poolSeats, A: seat(4), B: seat(4), C: seat(4) } } as Game;
   const flow = read('e2e/smoke/16b-pool-round-saved-12p.yaml');
   const says = (text: string) => { assert.ok(flow.includes(`"${text}"`), `the flow asserts: ${text}`); return text; };
+  const outOf = (g: Game) => new Set(Object.entries(g.poolSeats ?? {}).filter(([, v]) => v.outRound).map(([id]) => id));
 
-  let out = ['A', 'B', 'C', ...earlier];
-  assert.equal(`Next: round 5 · ${name(nextDealer(at(ids, out), 4)!)} deals`, says('Next: round 5 · Sree deals'), 'Alpha is out: the next seat down, Sree');
-  const charlie = planReentry(at(ids, out), 4, 'C');
+  assert.equal(nextDealLine(game, name), says('Next: round 5 · Sree deals'), 'Sree got round 4\'s first card; Foxtrot gets round 5\'s and Sree, first in above him, deals');
+  const charlie = planGameReentry(game, 'C');
   assert.equal(charlie.dealer, 'S');
-  assert.equal(reentrySeatLine(charlie, 'C', new Set(out), name), says('Test Charlie keeps seat 4 — already left of the dealer.'));
+  assert.equal(reentrySeatLine(charlie, 'C', outOf(game), name), says('Test Charlie keeps seat 4 — already left of the dealer.'));
   assert.equal(charlie.defaultSeat, charlie.from, 'no Keep seat button');
+  assert.equal(charlie.nextDealerOverride, null);
+  game = { ...game, players: charlie.players, nextDealerOverride: charlie.nextDealerOverride, poolSeats: { ...game.poolSeats, C: seat(null, 2, 41, 5) } };
 
-  out = ['A', 'B', ...earlier];
-  const golf = planReentry(at(charlie.players, out, charlie.nextDealerOverride), 4, 'G');
+  const golf = planGameReentry(game, 'G');
   assert.deepEqual(golf.players.slice(0, 5), ['S', 'G', 'A', 'B', 'C']);
-  assert.equal(reentrySeatLine(golf, 'G', new Set(out), name), says('Test Golf sits at seat 2, between Sree and Test Charlie — left of the dealer.'));
+  assert.equal(reentrySeatLine(golf, 'G', outOf(game), name), says('Test Golf sits at seat 2, between Sree and Test Charlie — left of the dealer.'));
   assert.equal(golf.from + 1, 8, 'Keep seat 8');
-  const echo = planReentry(at(charlie.players, out, charlie.nextDealerOverride), 4, 'G', seatLeftOf(golf.players, 'G', 'E'));
+  const echo = planGameReentry(game, 'G', seatLeftOf(golf.players, 'G', 'E'));
   assert.equal(golf.players.indexOf('E') + 1, 7, 'after-seat-7 is Echo');
-  assert.equal(reentrySeatLine(echo, 'G', new Set(out), name), says('Test Golf sits at seat 7, between Test Echo and Test Foxtrot.'));
+  assert.equal(reentrySeatLine(echo, 'G', outOf(game), name), says('Test Golf sits at seat 7, between Test Echo and Test Foxtrot.'));
   assert.ok(reentrySeatWarning(echo, 'G', name));
   assert.equal(echo.players.indexOf('S') + 1, 1, 'after-seat-1 is Sree');
   assert.equal(seatLeftOf(echo.players, 'G', 'S'), golf.defaultSeat, 'a tap on Sree is the default again');
+  game = { ...game, players: golf.players, nextDealerOverride: golf.nextDealerOverride, poolSeats: { ...game.poolSeats, G: seat(null, 2, 42, 5) } };
 
-  const back = { players: golf.players, scores: {}, poolSeats: { G: seat(null, 2, 42, 5), C: seat(null, 2, 41, 5), A: seat(4), B: seat(4), H: seat(1), I: seat(1), J: seat(1), K: seat(1) } } as unknown as Game;
-  assert.equal(backInLine(back, 'G', name), says('↺ Back in at 42 · seat 2, left of Sree'));
-  assert.equal(backInLine(back, 'C', name), says('↺ Back in at 41 · seat 5, left of Test Golf'));
+  assert.equal(backInLine(game, 'G', name), says('↺ Back in at 42 · seat 2, left of Sree'));
+  assert.equal(backInLine(game, 'C', name), says('↺ Back in at 41 · seat 5, left of Test Golf'));
 
-  out = ['A', 'B', 'I', 'J', 'K'];
-  const hotel = planReentry(at(golf.players, [...out, 'H'], golf.nextDealerOverride), 4, 'H');
+  const hotel = planGameReentry(game, 'H');
   assert.equal(hotel.dealer, 'S', 'Sree still deals round 5');
-  assert.equal(reentrySeatLine(hotel, 'H', new Set([...out, 'H']), name), says('Test Hotel sits at seat 2, between Sree and Test Golf — left of the dealer.'));
+  assert.equal(reentrySeatLine(hotel, 'H', outOf(game), name), says('Test Hotel sits at seat 2, between Sree and Test Golf — left of the dealer.'));
   assert.equal(roundSavedSummary(3, 4, 41), says('3 out this round · 4 still in · re-entry at 41'));
   assert.equal(roundSavedSummary(2, 5, 42), says('2 out this round · 5 still in · re-entry at 42'));
   assert.match(read('supabase/seed-e2e.sql'), /'GAMEU1'/);

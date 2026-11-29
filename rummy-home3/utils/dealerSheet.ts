@@ -5,8 +5,8 @@
  * the last round was not dealt by this person … keep it more simple and not do the next round/last
  * round." One flow for any round: which round, who really deals, follow from here or this round only.
  */
-import { DealerChange, dealerForRound, nextDealer, opensFor, planDealerChange } from '@/utils/dealerRotation';
-import type { DealerOverride } from '@/types/game';
+import { DealerChange, dealerForRound, Entered, nextDealer, opensFor, planDealerChange } from '@/utils/dealerRotation';
+import type { DealerOverride, Game } from '@/types/game';
 
 export const DEALER_TITLE = 'Dealer';
 export const DEALER_MENU_ITEM = 'Dealer';
@@ -25,6 +25,8 @@ type SheetGame = {
   dealerIds?: (string | null | undefined)[] | null;
   outIds?: ReadonlySet<string> | null;
   nextDealerOverride?: DealerOverride | null;
+  scores?: Game['scores'] | null;
+  entered?: Record<string, Entered> | null;
 };
 
 /** "Card says: Round 6 · DX deals · CX opens" — what the scorecard shows for the chosen round today. */
