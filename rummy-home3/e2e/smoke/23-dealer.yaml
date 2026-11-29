@@ -93,3 +93,22 @@ tags: [smoke]
       id: "dealer-sheet"
     timeout: 10000
 - back
+# D150: Help leads with the open card; joins and outs sit under "When someone joins or leaves".
+- openLink: "rummy-home3://help/new-game"
+- extendedWaitUntil:
+    visible:
+      id: "help-page-new-game"
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: "The open card leads\\..*"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: 23e-help-open-card-leads
+- scrollUntilVisible:
+    element:
+      text: "When someone joins or leaves"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: 23f-help-joins-or-leaves
+- back

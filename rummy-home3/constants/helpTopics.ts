@@ -192,13 +192,12 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
           'Draw a card each for the seating position.',
           'Tap players from the highest card to the lowest, in that order. The first tap goes to the top with the highest seat number, the next sits to its left, and so on round; the last tap is **seat 1**, one step right of the top.',
           'The table is a circle of initials. Each tap shows the full name and Player ID in the middle for a moment.',
-          'Seat 1 deals round 1 and is marked **Dealer**. The deal goes anticlockwise: the highest seat gets the first open card and deals round 2, then the seat below it, and so on. The scorecard columns follow the seats, seat 1 first.',
-          'Nobody\u2019s turn for the first open card is skipped. If the player due to deal is out of a pool, the next one still in on his left deals, even twice running. A new or returning player never gets it in his first round.',
+          'The open card leads. Nobody\u2019s turn for the first open card is ever skipped: it goes anticlockwise, the highest seat first in round 1, then the seat below it, and so on.',
+          'The dealer follows from it: this person deals because that person gets the open card. The app says it in one line, for example "Kiran deals round 4 because Sunil gets the open card." Seat 1 deals round 1 and is marked **Dealer**; the scorecard columns follow the seats, seat 1 first.',
           'Wrong tap? Tap the latest player again to take the number back.',
           'Once everyone is numbered, tap a player and use the ▲ ▼ arrows to move them one seat; tap them again to deselect. The arrows show in the middle of the circle, for the selected player only; the top seat has no ▲ and the lowest seat has no ▼.',
           '**Clear** removes every number. Every player needs a seat before **Next** (or **Start** when no co-admin step follows).',
           'Mid-game, admins open the same screen from the scorecard ⋮ › **Order of players**. It opens as a full page, prefilled, with **Dealer** on whoever deals next; **Done** saves it, the Log records it, played rounds keep their dealer and the next deal follows the new order.',
-          'Someone joins mid-game: they sit on the left of whoever got the last round\'s first open card, so nobody\'s turn for it moves. They get it only after playing a round. Move them from Order of players if the table sat them elsewhere. A pool player who is out keeps the seat; the deal and the open card skip it.',
         ],
         shot: {
           file: 'order-of-players',
@@ -210,6 +209,14 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
         },
       },
       {
+        title: 'When someone joins or leaves',
+        bullets: [
+          'Someone joins mid-game: they sit on the left of whoever got the last round\'s first open card, so nobody\'s turn for it moves. That player deals; if he is out, the newcomer deals. Move them from Order of players if the table sat them elsewhere.',
+          'Someone is out of a pool: he keeps the seat; the deal and the open card skip it. If he was due to deal, the next one still in on his left deals, and the line ends "· Kiran is out."',
+          'A new or returning player never gets the open card in his first round.',
+        ],
+      },
+      {
         title: 'Co-admin and Start',
         bullets: [
           'When a registered player was added, the last step offers them as a co-admin: pick one, or **Start game** without. Only registered players can be admins; change this later from **Players · Admins**.',
@@ -219,7 +226,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     ],
     tricky: [
       { id: 'not-in-list', q: 'The person I want is not in the list.', a: 'They are not in your My players yet. **Find in database** if they have an account (by their Player ID), **Add by initials** if they do not. Both seat them in this game at once.' },
-      { id: 'who-deals', q: 'Who deals first?', a: 'Seat 1 in the **Order of players** you set before Start: the lowest card, the last player you tapped. Then the player who got the first open card deals next; if he is out of a pool, the next player still in on his left deals. Played rounds keep their dealer.' },
+      { id: 'who-deals', q: 'Who deals first?', a: 'Seat 1 in the **Order of players** you set before Start (the lowest card, the last tap). After that the open card leads: "Kiran deals round 4 because Sunil gets the open card." If the player due to deal is out of a pool, the next player still in on his left deals. Played rounds keep their dealer.' },
       { id: 'twenty', q: 'Why can I not add a 21st player?', a: 'A game holds up to 20 players. Start a second game for the rest.' },
     ],
     alsoSee: ['game-type', 'add-players', 'my-players', 'scorecard'],
@@ -312,7 +319,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
           'One column per seat, one row per round. Points: minus numbers in the players\u2019 colours, the winner\u2019s plus in green. Pool: plus points; the winner\u2019s <<0>>.',
           'Five player columns to start. Pinch the table, or ⋮ › **Columns**, for **5 · 7 · Max** (Max fits as many as the phone can show); the phone remembers it for every game. Swipe the names or the scores sideways for the rest; the round numbers stay put.',
           'Turn the phone sideways to see the table alone, with no buttons or menu. Turn it upright to add a round.',
-          'Tap **Add round** for the next round; the dealer shown in the header is who deals it. Wrong dealer? Tap DEALS (or ⋮ › **Dealer**), pick the round and who really deals, then follow from there or change that round only.',
+          'Tap **Add round** for the next round. The line under the last round names both people: who deals it, and who gets the open card. The header marks them DEALS and OPENS. Wrong dealer? Tap DEALS (or ⋮ › **Dealer**), pick the round and who really deals, then follow from there or change that round only.',
         ],
       },
       {

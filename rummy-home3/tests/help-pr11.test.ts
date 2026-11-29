@@ -244,7 +244,7 @@ test('HL11-8 help copy matches PR 24 (#82): four-step New game, Order of players
   const newGame = plainHelpText(helpTopicText('new-game'));
   assert.match(newGame, /Then Order of players .* and, when a registered player was added, a co-admin\. Only the last step starts the game: Start on Order of players, Start game on the co-admin step\./);
   assert.match(newGame, /\nOrder of players\n/);
-  assert.match(newGame, /Draw a card each for the seating position\.[\s\S]*Tap players from the highest card to the lowest.*the last tap is seat 1, one step right of the top\.[\s\S]*Seat 1 deals round 1 and is marked Dealer\. The deal goes anticlockwise: the highest seat gets the first open card[\s\S]*Wrong tap\? Tap the latest player again to take the number back/);
+  assert.match(newGame, /Draw a card each for the seating position\.[\s\S]*Tap players from the highest card to the lowest.*the last tap is seat 1, one step right of the top\.[\s\S]*The open card leads\. Nobody.s turn for the first open card is ever skipped[\s\S]*Seat 1 deals round 1 and is marked Dealer[\s\S]*Wrong tap\? Tap the latest player again to take the number back/);
   assert.match(newGame, /▲ ▼ arrows.*the lowest seat has no ▼[\s\S]*Clear removes every number.*Every player needs a seat before Next \(or Start when no co-admin/);
   assert.match(newGame, /\nCo-admin and Start\n/);
   assert.match(newGame, /There is no pop-up after Start/);

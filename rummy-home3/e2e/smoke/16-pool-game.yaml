@@ -147,7 +147,7 @@ tags: [smoke]
 # her left, deals again.
 - assertVisible:
     id: "after-next"
-    text: "Next: round 2 · Sree deals again: Zed is out"
+    text: "Sree deals round 2 because Priya gets the open card · Zed is out."
 - assertVisible:
     id: "after-summary"
     text: "1 out this round · 3 still in · re-entry at 51"
@@ -181,7 +181,7 @@ tags: [smoke]
     text: "↺ Back in at 51 · seat 4, left of Priya"
 - assertVisible:
     id: "after-next"
-    text: "Next: round 2 · Zed deals"
+    text: "Zed deals round 2 because Priya gets the open card."
 - takeScreenshot: 16h3-pool-after-save-back-in
 # Nov 18: the Round saved sheet closes with Close (Done means Home on a finished game).
 - tapOn:
@@ -190,6 +190,11 @@ tags: [smoke]
     visible: "Scorecard( · .*)?"
     timeout: 15000
 - assertNotVisible: "OUT R1"
+# D150: the card's empty row above the footer names the next deal.
+- assertVisible:
+    id: "score-next-deal"
+    text: "Zed deals round 2 because Priya gets the open card."
+- takeScreenshot: 16h4-pool-scorecard-next-deal
 # Zed's column stays at seat 4.
 - assertVisible:
     id: "score-header-initials-4"

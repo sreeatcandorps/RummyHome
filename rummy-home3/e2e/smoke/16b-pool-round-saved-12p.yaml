@@ -67,7 +67,7 @@ tags: [smoke]
     text: "Round 4 saved"
 - assertVisible:
     id: "after-next"
-    text: "Next: round 5 · Sree deals"
+    text: "Sree deals round 5 because Test Foxtrot gets the open card."
 - assertVisible:
     id: "after-summary"
     text: "3 out this round · 4 still in · re-entry at 41"
@@ -226,7 +226,7 @@ tags: [smoke]
     text: "↺ Back in at 41 · seat 5, left of Test Golf"
 - assertVisible:
     id: "after-next"
-    text: "Next: round 5 · Sree deals"
+    text: "Sree deals round 5 because Test Foxtrot gets the open card."
 - takeScreenshot: 16b6-round-saved-two-back-in
 # Landscape: the same sheet, the list still scrolls under the pinned header and Close.
 - setOrientation: LANDSCAPE_LEFT

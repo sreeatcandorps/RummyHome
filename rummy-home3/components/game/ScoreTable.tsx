@@ -77,6 +77,11 @@ type ScoreTableProps = {
    * the Creator / Admin / Unique game ID lines. Scrolls with the rounds.
    */
   footer?: React.ReactNode;
+  /**
+   * Sree (Nov 29): "Kiran deals round 4 because Sunil gets the open card." In the row between the last round
+   * and the footer: the empty row of a hugging card, else a one-line row of its own. Unset on a completed game.
+   */
+  nextDealLine?: string;
   /** PR 24: tapping a round number opens that round for editing (admins, live game) — the re-entry round included. */
   onRoundPress?: (roundNumber: number) => void;
   /**
@@ -279,6 +284,7 @@ export function ScoreTable({
   showActual = true,
   onTotalPress,
   footer,
+  nextDealLine,
   onRoundPress,
   hugRows,
   columnChoice,
@@ -513,19 +519,18 @@ export function ScoreTable({
           ) : opens ? (
             <>
               {leader ? <Icon source="crown" size={type.deals.fontSize + 1} color={colors.leader} /> : null}
-              {dealsBadge(columnWidth) === 'text' ? (
-                <Text
-                  numberOfLines={1}
-                  maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE}
-                  style={[styles.dealsText, { fontSize: type.deals.fontSize, lineHeight: type.deals.lineHeight, color: colors.onSurfaceVariant }]}
-                  accessibilityLabel="Gets the first open card"
-                  testID="score-opens-badge"
-                >
-                  OPENS
-                </Text>
-              ) : (
-                <Icon source="cards-outline" size={type.deals.lineHeight} color={colors.onSurfaceVariant} />
-              )}
+              {/* Never the grey icon: on a narrow column the word shrinks instead. */}
+              <Text
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.6}
+                maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE}
+                style={[styles.dealsText, styles.opensText, { fontSize: type.deals.fontSize, lineHeight: type.deals.lineHeight, color: colors.onSurface }]}
+                accessibilityLabel="Gets the first open card"
+                testID="score-opens-badge"
+              >
+                OPENS
+              </Text>
             </>
           ) : leader ? (
             <Icon source="crown" size={type.deals.lineHeight} color={colors.leader} />
@@ -684,8 +689,24 @@ export function ScoreTable({
                 </View>
               ) : null}
 
-              {/* Sree's empty row between the last round and the footer (one round-row height). */}
-              {hugging ? <View style={{ height: rowHeight }} testID="score-table-spacer-row" /> : null}
+              {/* Sree's empty row between the last round and the footer (one round-row height); it names the next deal. */}
+              {hugging || nextDealLine ? (
+                <View style={[styles.nextDealRow, { height: rowHeight }]} testID={hugging ? 'score-table-spacer-row' : 'score-table-next-deal-row'}>
+                  {nextDealLine ? (
+                    <Text
+                      variant="bodySmall"
+                      numberOfLines={1}
+                      adjustsFontSizeToFit
+                      minimumFontScale={0.75}
+                      maxFontSizeMultiplier={TABLE_MAX_FONT_SCALE}
+                      style={{ color: colors.onSurface }}
+                      testID="score-next-deal"
+                    >
+                      {nextDealLine}
+                    </Text>
+                  ) : null}
+                </View>
+              ) : null}
 
               {/* PR 24: the footer is part of the card, directly under the last round row. */}
               {footer ? <View style={styles.footer} testID="score-table-footer">{footer}</View> : null}
@@ -729,6 +750,10 @@ const styles = StyleSheet.create({
     borderLeftWidth: EDGE,
     borderRightWidth: EDGE,
     overflow: 'hidden',
+  },
+  nextDealRow: {
+    justifyContent: 'center',
+    paddingHorizontal: spacing.sm,
   },
   footer: {
     paddingHorizontal: spacing.sm,
@@ -794,6 +819,10 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 0.6,
     includeFontPadding: false,
+  },
+  opensText: {
+    flexShrink: 1,
+    letterSpacing: 0.2,
   },
   seatBar: {
     width: 16,
