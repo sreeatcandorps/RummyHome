@@ -90,7 +90,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
         '**New game** starts the New game steps: players, game type, order of players, then a co-admin.',
         '**Results** opens the results picker and the past results.',
         '**My players**, with the count of people in your list.',
-        '**Recent**: every game you are in, newest first, with its status tag.',
+        '**Live** games first, then **Recent**: every game you are in, newest first, with its status tag.',
         'Bottom bar: Home and your initials (your profile and settings).',
       ],
     },
