@@ -149,12 +149,12 @@ Sree (Nov 28, 7:44 PM PT, verbatim), first: "No, let's talk about where the newc
 Seats Ravi 1, Priya 2, Sunil 3, Kiran 4, Meena 5 (Meena at the top). Round 1: Ravi deals, Meena gets the first card.
 Round 2: Meena deals, Kiran gets the first card.
 
-| Case after round 2 | Rule says, round 3 | Live app today (052 / 054 / 056; the dealer moves clockwise) | #189 as built (057) |
-| --- | --- | --- | --- |
-| **1. Tara joins** | Tara sits on Kiran's left. Kiran deals, Sunil gets the first card, Tara gets hers last. | Tara sits on the dealer's right and gets the first card ✗ | ✓ same |
-| **2. Kiran is out** (pool) | Sunil is due the first card; Kiran is out, so Meena, next on his left, deals again. | nobody loses a first card ✓ (but the dealer moves clockwise) | Sunil deals, Priya gets the first card: Sunil loses his ✗ |
-| **3. Kiran is out and Tara joins** | Tara sits in Kiran's place, on his left, and deals; Sunil gets the first card. | Tara gets the first card ✗ | Sunil deals, Tara sits on his left and gets cards last; Sunil loses his first card ✗ |
-| **4. Only Priya is left; she just got the first card; Sunil comes back** | Priya gets the first card again; Sunil deals. | Sunil sits on the dealer's right and can get the first card ✗ | Priya deals, Sunil gets the first card ✗ |
+| Case after round 2 | Rule says, round 3 | Live app today (052 / 054 / 056; the dealer moves clockwise) | #189 before the rework | #189 as built now (057, D148) |
+| --- | --- | --- | --- | --- |
+| **1. Tara joins** | Tara sits on Kiran's left. Kiran deals, Sunil gets the first card, Tara gets hers last. | Tara sits on the dealer's right and gets the first card ✗ | ✓ same | ✓ Tara seat 5; Kiran deals, Sunil gets the first card; Sunil deals round 4 |
+| **2. Kiran is out** (pool) | Sunil is due the first card; Kiran is out, so Meena, next on his left, deals again. | nobody loses a first card ✓ (but the dealer moves clockwise) | Sunil deals, Priya gets the first card: Sunil loses his ✗ | ✓ Meena deals again, Sunil gets the first card |
+| **3. Kiran is out and Tara joins** | Tara sits in Kiran's place, on his left, and deals; Sunil gets the first card. | Tara gets the first card ✗ | Sunil deals, Tara sits on his left and gets cards last; Sunil loses his first card ✗ | ✓ Tara seat 5, deals; Sunil gets the first card |
+| **4. Only Priya is left; she just got the first card; Sunil comes back** | Priya gets the first card again; Sunil deals. | Sunil sits on the dealer's right and can get the first card ✗ | Priya deals, Sunil gets the first card ✗ | ✓ Sunil keeps seat 3 and deals; Priya gets the first card |
 
 ### What was built (all inside #189; 057 is applied nowhere yet, so it was edited, not a new migration)
 
