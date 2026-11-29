@@ -6,9 +6,11 @@ Status: **built as written** (every recommended answer in section 8, Q11.1–Q11
 helps, Sree's Nov 17 addition — approved on New game · Game type Nov 18 and then applied to every screen: each section keeps
 its title plus a ⓘ, the explanation lives in the pop-up, only live feedback and links stay on screen),
 `scripts/help-screenshots.mjs` + `scripts/help-callouts.json` → `assets/help/*.png` (a section can carry its own
-cropped picture and legend, `HelpSection.shot`: Add players › *Find in database*, D98, from smoke frame 31c). Not built: a `?` on the claim route
-(it has no screen — it redirects to Create account, which has one); `players-admins`, `hidden-deleted` and `sign-in` have
-no annotated screenshot yet because the smoke run takes no frame of them.
+cropped picture and legend, `HelpSection.shot`: Add players › *Find in database*, D98, from smoke frame 31c; proposed:
+New game › *Order of players*, 12p, from frame 19d). Every picture was re-cut on Nov 29 (small batch 6) from `main`'s
+phone frames except Profile, Find in database and Hidden & deleted, which still matched; `tests/help-pr11.test.ts`
+HL11-10 checks one badge per legend line. Not built: a `?` on the claim route (it has no screen — it redirects to
+Create account, which has one).
 
 ## 0. What Sree asked (Nov 14, 3:53 PM PT)
 

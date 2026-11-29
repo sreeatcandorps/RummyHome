@@ -190,7 +190,8 @@ tags: [smoke]
       id: "help-page-new-game"
     timeout: 15000
 # The guide is long (the Order of players section sits past the hero, Need to know, the picture and
-# two sections); 15 s of swipes ran out just as the section came into view, so give it time.
+# two sections, and the button under the section's own picture); 15 s of swipes ran out just as the
+# section came into view, so give it time.
 - scrollUntilVisible:
     element:
       id: "help-watch-seating"
