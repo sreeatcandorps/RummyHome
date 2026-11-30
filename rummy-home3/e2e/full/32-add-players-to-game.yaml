@@ -39,15 +39,24 @@ tags: [nightly]
 - takeScreenshot: 32b-add-players-total-3
 # The full job runs after the smoke flows (since #94), which make Zed Zero and the Test players "recent";
 # R K and C D sit lower in the list, so scroll to each before tapping and back up for the total.
+# Edge-to-edge draws the list under the translucent 3-button bar: a row found at the bottom edge takes the
+# tap on the system Home button (nightly Nov 29, Pixel 6). Nudge the page up by a third before each tap, as
+# smoke/12 does; at the end of the list the screen padding already keeps the row clear and the swipe is a no-op.
 - scrollUntilVisible:
     element: "Add R K"
     direction: DOWN
     timeout: 15000
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - tapOn: "Add R K"
 - scrollUntilVisible:
     element: "Add C D"
     direction: DOWN
     timeout: 15000
+- swipe:
+    start: 50%, 70%
+    end: 50%, 40%
 - tapOn: "Add C D"
 - scrollUntilVisible:
     element: "Added now: 2 (yellow ring)"
