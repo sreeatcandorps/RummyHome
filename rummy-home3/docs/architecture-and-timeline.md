@@ -746,12 +746,20 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
   The claim RPCs stay on the server so links already sent still open until they expire. Link to Player ID (025)
   is now the one way to move an initials player's games to an account. D70's seat change becomes migration 054.
 
+### 2026-11-30 — Nightly on `main`: #192 holds; one test red (full/32)
+- The Nov 29 nightly (`c0f61a95`) passed on the tablet and the API 30 Pixel 4a (cold boot), so #192's two fixes hold.
+  Its one red, `full/32` on the Pixel 6, was a tap on a row under the translucent navigation bar (edge-to-edge), which
+  hit Home; the flow now nudges the list first (#197). No app change.
+
 ### 2026-11-29 — The dealer moves anticlockwise (057 on live, D151); the Pixel 4a boots cold in CI
 - #189 merged on Sree's yes (`8d9e9aac`): after each round the dealer moves anticlockwise, like the cards, under the
   D148 rule (nobody's first card is skipped). Server `dealer_after_round` and app `dealerAfterRound` agree; a Points
   join round is stored in `game_players.reentered_round`. Same function signatures, so older app builds keep working.
   057 is on live; staging does not have it yet. Build Bot applied it from that `main` (D145, D151): newest
   `schema_migrations` row 20261129192954 `057_dealer_anticlockwise`, row counts unchanged before and after.
+- #194 re-cut every Help picture from `main`'s phone frames (plus the Order of players circle) and #196 makes every
+  next-dealer line name both people ("Kiran deals round 4 because Sunil gets the open card", D150); both merged on
+  Sree's yes (D152). Before the staging APK: 057 on staging, the Resend key, one test sign-up.
 - CI (#192): the API 30 Pixel 4a row boots cold (`-no-snapshot-load`); its cached snapshot restored on a new runner
   without Android's input service and failed before any flow ran. Other rows keep their snapshots.
 
