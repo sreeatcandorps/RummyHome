@@ -749,7 +749,7 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
 ### 2026-11-30 — Nightly on `main`: #192 holds; one test red (full/32)
 - The Nov 29 nightly (`c0f61a95`) passed on the tablet and the API 30 Pixel 4a (cold boot), so #192's two fixes hold.
   Its one red, `full/32` on the Pixel 6, was a tap on a row under the translucent navigation bar (edge-to-edge), which
-  hit Home; the flow now nudges the list first (#197). No app change.
+  hit Home; the flow now nudges the list first (#197, merged `17f882ab`). No app change.
 
 ### 2026-11-29 — The dealer moves anticlockwise (057 on live, D151); the Pixel 4a boots cold in CI
 - #189 merged on Sree's yes (`8d9e9aac`): after each round the dealer moves anticlockwise, like the cards, under the
