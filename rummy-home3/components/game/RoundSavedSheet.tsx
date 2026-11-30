@@ -57,9 +57,7 @@ export function RoundSavedSheet({ visible, game, summary, nameOf, labelOf, onRee
     <>
       <Text variant="titleLarge" style={{ color: colors.onSurface }} accessibilityRole="header" testID="after-title">{`Round ${summary.round} saved`}</Text>
       <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }} testID="after-next">
-        {oneLeft
-          ? `Only ${short(inIds[0])} is left. Complete the pool, or re-enter someone to keep playing.`
-          : nextDealLine(game, short)}
+        {nextDealLine(game, short)}
       </Text>
       <Text variant="bodySmall" style={{ color: colors.onSurface }} accessibilityLabel={roundSavedSummary(outNow, inIds.length, at)} testID="after-summary">
         <Text style={[styles.bold, { color: outNow ? colors.loss : colors.onSurface }]}>{outNow ? `${outNow} out` : 'Nobody out'}</Text>

@@ -8,6 +8,7 @@ import { ImageSourcePropType } from 'react-native';
 export const HELP_SCREENSHOTS: Partial<Record<string, ImageSourcePropType>> = {
   'home': require('./home.png'),
   'new-game': require('./new-game.png'),
+  'order-of-players': require('./order-of-players.png'),
   'game-type': require('./game-type.png'),
   'scorecard': require('./scorecard.png'),
   'add-round': require('./add-round.png'),

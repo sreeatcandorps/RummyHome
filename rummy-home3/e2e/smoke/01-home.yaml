@@ -28,6 +28,14 @@ tags: [smoke]
 - takeScreenshot: 01d-home-live-tip
 - tapOn: "Got it"
 - assertNotVisible: "Got it"
+# Game A is in Live, above Recent, and scrollUntilVisible only goes DOWN: find it before Recent, or a
+# scroll that overshoots Recent leaves it above the screen (small phone, Nov 29).
+- scrollUntilVisible:
+    element:
+      id: "game-card-GAMEA1"
+    direction: DOWN
+    timeout: 30000
+- takeScreenshot: 01c-home-scrolled
 - scrollUntilVisible:
     element:
       text: "Recent"
@@ -36,9 +44,3 @@ tags: [smoke]
 - assertNotVisible:
     text: "Recent · .*"
 - takeScreenshot: 01b-home-recent
-- scrollUntilVisible:
-    element:
-      id: "game-card-GAMEA1"
-    direction: DOWN
-    timeout: 30000
-- takeScreenshot: 01c-home-scrolled

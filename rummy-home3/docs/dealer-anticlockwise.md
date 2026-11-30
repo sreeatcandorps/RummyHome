@@ -53,7 +53,7 @@ and Meena (5), the first seat still in on Sunil's left, deals again. Nobody lose
 | `utils/dealerRotation.ts` | the app's single rule | `playedRound`, `seatWalk`, `firstCard`, `dealerAfterFirstCard`, `dealerAfterRound`, `plannedDealer`, `planDealerChange`, `planJoin`, `planReentry`, the same pin; `rotationFor` builds the input from a loaded game |
 | scorecard DEALS / OPENS, rotation dividers | `nextDealer` / `opensFor` / `rotationStarts` | given the score columns and join / re-entry rounds |
 | the circle's Dealer mark, "X deals round N" | `nextDealerFor` (`utils/seating.ts`) | given the same, through the Seating sheet |
-| Round saved: "Next: round 5 · X deals" | `nextDealLine` (`utils/reentrySeat.ts`) | "Meena deals again: Kiran is out" when the player due to deal is out |
+| Round saved, Points note, scorecard row (D150): "X deals round 5 because Y gets the open card." | `nextDeal` (`utils/nextDeal.ts`), `nextDealLine` (`utils/reentrySeat.ts`) | "· Kiran is out." when the player due to deal is out |
 | Re-entry line, hint, warning, "Back in … left of X" | `utils/reentrySeat.ts` | "Sunil keeps seat 3 and deals round 5" when he deals; the hint says who gets the first card |
 | Add players notice | `joinSeatNotice` | "Tara sits at seat 5, between Kiran and Meena, and deals round 3" when she deals |
 | Offline / local games | `services/games.ts` via `dealerRotation` | the same rule; a local Points join keeps its round in `Game.joinedRounds` |

@@ -95,7 +95,7 @@ test('D148 case 2: Kiran is out after round 2 (pool) — Sunil is due the first 
   assert.equal(firstCard(table, 2, 'Meena'), 'Kiran', 'Kiran got round 2\'s first card');
   assert.equal(nextDealer(table, 2), 'Meena');
   assert.equal(opensFor(table, 'Meena'), 'Sunil', 'nobody\'s turn is skipped');
-  assert.equal(nextDealLine(kiranOut, name), 'Next: round 3 · Meena deals again: Kiran is out');
+  assert.equal(nextDealLine(kiranOut, name), 'Meena deals round 3 because Sunil gets the open card · Kiran is out.');
   const after3 = poolTable({ ...kiranOut, scores: columns(SEATS, 3, { Kiran: 2 }), dealerIds: ['Ravi', 'Meena', 'Meena'] });
   assert.equal(firstCard(after3, 3, 'Meena'), 'Sunil');
   assert.equal(nextDealer(after3, 3), 'Sunil', 'round 4: Priya gets the first card, Sunil deals');
@@ -111,7 +111,7 @@ test('D148 case 3: Kiran is out and Tara joins (pool) — Tara sits right after 
   const table = poolTable(joined);
   assert.equal(nextDealer(table, 2), 'Tara');
   assert.equal(opensFor(table, 'Tara'), 'Sunil');
-  assert.equal(nextDealLine(joined, name), 'Next: round 3 · Tara deals');
+  assert.equal(nextDealLine(joined, name), 'Tara deals round 3 because Sunil gets the open card · Kiran is out.', 'Kiran, due to deal, is out; Tara took his left');
 });
 
 test('D148 case 4: only Priya is left after she got the first card; Sunil comes back — Priya gets it again, Sunil deals', () => {
@@ -168,10 +168,11 @@ test('057: dealsAfter (a round nobody has played yet) still skips a seat that is
 test('057: help and the seating tutorial say the deal follows the open card', () => {
   const help = JSON.stringify(HELP_TOPICS);
   assert.doesNotMatch(help, /moves up one seat/, 'D58\'s "up one seat" is gone');
-  assert.match(help, /the highest seat gets the first open card and deals round 2/);
-  assert.match(help, /Then the player who got the first open card deals next/);
-  assert.match(help, /Nobody.s turn for the first open card is skipped/);
-  assert.match(help, /if he is out of a pool, the next player still in on his left deals/);
+  assert.match(help, /The open card leads\. Nobody.s turn for the first open card is ever skipped/);
+  assert.match(help, /this person deals because that person gets the open card/);
+  assert.match(help, /Kiran deals round 4 because Sunil gets the open card\./);
+  assert.match(help, /If the player due to deal is out of a pool, the next player still in on his left deals/);
+  assert.match(help, /title: 'When someone joins or leaves'|"title":"When someone joins or leaves"/);
   assert.match(help, /sits on the left of whoever got the last round.s first open card/);
   assert.match(help, /He never gets the first open card in his first round back/);
   assert.equal(SEATING_STEPS[0].line, 'One card each. The lowest card deals; the highest card gets the first open card and deals next.');

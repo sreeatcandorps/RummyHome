@@ -1,7 +1,8 @@
 import type { Game } from '@/types/game';
-import { dealerForRound, lastFirstCard, neighboursIn, nextDealer, planReentry, ReentryPlan, rotationFor } from '@/utils/dealerRotation';
+import { neighboursIn, planReentry, ReentryPlan, rotationFor } from '@/utils/dealerRotation';
 import { playedRounds } from '@/utils/editRound';
-import { playersOut } from '@/utils/pool';
+import { nextDeal, nextDealSentence } from '@/utils/nextDeal';
+import { playersIn, playersOut } from '@/utils/pool';
 
 /**
  * The re-entry seat (056, D139; design-review-2 §10.6): the words of the opened row on Round saved and in
@@ -86,18 +87,16 @@ export function backInLine(game: SeatGame, playerId: string, name: (id: string) 
 }
 
 /**
- * The Round saved "next" line: "Next: round 3 · Kiran deals". 057 (D148): when the player due to deal
- * (last round's first card) is out, the next one on his left deals, maybe again: "Next: round 3 · Meena
- * deals again: Kiran is out".
+ * The Round saved "next" line (Sree, Nov 29): "Meena deals round 3 because Sunil gets the open card · Kiran
+ * is out." (the tail only when the player due to deal is out). One player left: "Only Priya is left. …".
+ * Null on a completed game.
  */
-export function nextDealLine(game: SeatGame, name: (id: string) => string): string {
-  const table = reentryTable(game);
-  const rounds = playedRounds(game.scores);
-  const dealer = nextDealer(table, rounds);
-  if (!dealer) return `Next: round ${rounds + 1}`;
-  const due = lastFirstCard(table, rounds);
-  const again = rounds > 0 && dealer === dealerForRound(table, rounds - 1) && due && due !== dealer && table.outIds?.has(due);
-  return `Next: round ${rounds + 1} · ${name(dealer)} deals${again ? ` again: ${name(due)} is out` : ''}`;
+export function nextDealLine(game: SeatGame & { isComplete?: boolean }, name: (id: string) => string): string | null {
+  if (game.isComplete) return null;
+  const inIds = playersIn(game);
+  if (game.poolSeats && inIds.length === 1) return `Only ${name(inIds[0])} is left. Complete the pool, or re-enter someone to keep playing.`;
+  const deal = nextDeal(reentryTable(game), playedRounds(game.scores));
+  return deal ? nextDealSentence(deal, name) : null;
 }
 
 /** The Round saved summary line: "2 out this round · 3 still in · re-entry at 96" (no re-entry part when re-entries are off). */

@@ -244,7 +244,7 @@ test('HL11-8 help copy matches PR 24 (#82): four-step New game, Order of players
   const newGame = plainHelpText(helpTopicText('new-game'));
   assert.match(newGame, /Then Order of players .* and, when a registered player was added, a co-admin\. Only the last step starts the game: Start on Order of players, Start game on the co-admin step\./);
   assert.match(newGame, /\nOrder of players\n/);
-  assert.match(newGame, /Draw a card each for the seating position\.[\s\S]*Tap players from the highest card to the lowest.*the last tap is seat 1, one step right of the top\.[\s\S]*Seat 1 deals round 1 and is marked Dealer\. The deal goes anticlockwise: the highest seat gets the first open card[\s\S]*Wrong tap\? Tap the latest player again to take the number back/);
+  assert.match(newGame, /Draw a card each for the seating position\.[\s\S]*Tap players from the highest card to the lowest.*the last tap is seat 1, one step right of the top\.[\s\S]*The open card leads\. Nobody.s turn for the first open card is ever skipped[\s\S]*Seat 1 deals round 1 and is marked Dealer[\s\S]*Wrong tap\? Tap the latest player again to take the number back/);
   assert.match(newGame, /▲ ▼ arrows.*the lowest seat has no ▼[\s\S]*Clear removes every number.*Every player needs a seat before Next \(or Start when no co-admin/);
   assert.match(newGame, /\nCo-admin and Start\n/);
   assert.match(newGame, /There is no pop-up after Start/);
@@ -292,6 +292,33 @@ test('HL11-9 D98: Find in database is a section of Add players with its own pict
   assert.match(page, /s\.shot \? <SectionShot file=\{s\.shot\.file\}/, 'the page renders a section picture under its bullets');
   assert.match(page, /testID=\{`help-section-shot-\$\{file\}`\}/);
   assert.match(src('app/(screens)/players/new.tsx'), /<HelpButton topic="add-players" anchor="find-in-database" \/>/, 'the ? on Find in database opens this section');
+});
+
+test('HL11-10 every help picture is cut from a named phone frame, with one badge per legend line, and every picture is shown', () => {
+  const callouts: Record<string, { source: string; badges: [number, number][]; crop?: number }> = JSON.parse(src('scripts/help-callouts.json'));
+  const shots = HELP_TOPIC_KEYS.flatMap((k) => {
+    const t = HELP_TOPICS[k];
+    return [...(t.screenshot ? [t.screenshot] : []), ...t.sections.flatMap((s) => (s.shot ? [s.shot] : []))];
+  });
+  for (const shot of shots) {
+    const spec = callouts[shot.file];
+    assert.ok(spec, `${shot.file} has an entry in help-callouts.json`);
+    assert.equal(spec.badges.length, shot.legend.length, `${shot.file}: one badge per legend line`);
+    for (const [x, y] of spec.badges) assert.ok(x >= 0 && x <= 1080 && y >= 0 && y <= (spec.crop ?? 2400), `${shot.file}: badge ${x},${y} is on the frame`);
+  }
+  assert.deepEqual(Object.keys(callouts).sort(), shots.map((s) => s.file).sort(), 'no picture without a legend, no legend without a picture');
+  // 12r (#188, D146): Players · Admins is one plain list with an Order of players row; badge 2 is that row.
+  assert.equal(callouts['players-admins'].source, '21-players-admins');
+  assert.match(HELP_TOPICS['players-admins'].screenshot!.legend[1], /^\*\*Order of players\*\* opens the circle/);
+  assert.doesNotMatch(helpTopicText('add-players'), /three rows|Each row saves on its own|Done the only way/, 'D112: one Save for every row, not three rows each with its own Save');
+  assert.doesNotMatch(helpTopicText('game-log'), /Green dot = important/, 'the dots follow the colour key of utils/eventLog DOT_COLORS');
+  // 12p: Help › New game › Order of players has the circle as its own picture, like Find in database (D98).
+  const order = HELP_TOPICS['new-game'].sections.find((s) => s.title === 'Order of players')!;
+  assert.equal(order.shot?.file, 'order-of-players');
+  assert.equal(callouts['order-of-players'].source, '19d-order-everyone-numbered', 'four players, everyone numbered, the Dealer tag');
+  assert.ok(fs.existsSync(path.join(root, 'assets/help/order-of-players.png')));
+  assert.match(src('assets/help/index.ts'), /'order-of-players': require\('\.\/order-of-players\.png'\)/);
+  assert.equal(order.watch, 'seating', 'Watch how stays under the picture');
 });
 
 test('HL11-6 Why? links: the five puzzling dialogs link to their Tricky case', () => {

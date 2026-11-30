@@ -37,10 +37,23 @@ tags: [smoke]
     enabled: true
 - takeScreenshot: 04b-add-round-balanced
 - tapOn: "Save round"
+# D150: the 5-second note names who deals round 4 and who opens it; Undo stays.
+- extendedWaitUntil:
+    visible:
+      id: "round-saved-note"
+    timeout: 15000
+- assertVisible: "Round 3 saved · .* deals, .* opens"
+- assertVisible:
+    id: "round-saved-undo"
+- takeScreenshot: 04c0-points-round-saved-note
 - extendedWaitUntil:
     visible: "Round 4"
     timeout: 15000
 - assertVisible: "Add round"
+# D150: the row above the footer says the same in one sentence.
+- assertVisible:
+    id: "score-next-deal"
+    text: ".* deals round 4 because .* gets the open card\\."
 - takeScreenshot: 04c-scorecard-after-round-3
 # 036: the Log opens from the ⋮ menu and its first row is the round just saved.
 - tapOn: "Scorecard menu"

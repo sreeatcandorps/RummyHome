@@ -115,7 +115,7 @@ test('D139 smoke/16b (game U): the seat lines the flow asserts are what the help
   earlier.forEach((id) => { scores[id] = [130]; });
   const poolSeats: Record<string, ReturnType<typeof seat>> = Object.fromEntries(ids.map((id) => [id, seat(earlier.includes(id) ? 1 : null)]));
   const seeded = { players: ids, scores, poolSeats, dealerIds: ['S', 'A', 'B'], nextDealerOverride: null } as unknown as Game;
-  assert.equal(nextDealLine(seeded, name), 'Next: round 4 · Test Alpha deals');
+  assert.equal(nextDealLine(seeded, name), 'Test Alpha deals round 4 because Sree gets the open card.');
   // Round 4 (Alpha deals): Alpha, Bravo and Charlie drop and are out at 105.
   const round4 = { ...scores, S: [...scores.S, 0], A: [...scores.A, 25], B: [...scores.B, 25], C: [...scores.C, 25], D: [...scores.D, 5], E: [...scores.E, 5], F: [...scores.F, 5] };
   let game = { ...seeded, scores: round4, dealerIds: ['S', 'A', 'B', 'A'], poolSeats: { ...poolSeats, A: seat(4), B: seat(4), C: seat(4) } } as Game;
@@ -123,7 +123,7 @@ test('D139 smoke/16b (game U): the seat lines the flow asserts are what the help
   const says = (text: string) => { assert.ok(flow.includes(`"${text}"`), `the flow asserts: ${text}`); return text; };
   const outOf = (g: Game) => new Set(Object.entries(g.poolSeats ?? {}).filter(([, v]) => v.outRound).map(([id]) => id));
 
-  assert.equal(nextDealLine(game, name), says('Next: round 5 · Sree deals'), 'Sree got round 4\'s first card; Foxtrot gets round 5\'s and Sree, first in above him, deals');
+  assert.equal(nextDealLine(game, name), says('Sree deals round 5 because Test Foxtrot gets the open card.'), 'Sree got round 4\'s first card; Foxtrot gets round 5\'s and Sree, first in above him, deals');
   const charlie = planGameReentry(game, 'C');
   assert.equal(charlie.dealer, 'S');
   assert.equal(reentrySeatLine(charlie, 'C', outOf(game), name), says('Test Charlie keeps seat 4 — already left of the dealer.'));
@@ -145,6 +145,7 @@ test('D139 smoke/16b (game U): the seat lines the flow asserts are what the help
 
   assert.equal(backInLine(game, 'G', name), says('↺ Back in at 42 · seat 2, left of Sree'));
   assert.equal(backInLine(game, 'C', name), says('↺ Back in at 41 · seat 5, left of Test Golf'));
+  assert.equal(nextDealLine(game, name), says('Sree deals round 5 because Test Foxtrot gets the open card.'), 'two back in: the same deal');
 
   const hotel = planGameReentry(game, 'H');
   assert.equal(hotel.dealer, 'S', 'Sree still deals round 5');

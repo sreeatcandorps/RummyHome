@@ -90,7 +90,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
         '**New game** starts the New game steps: players, game type, order of players, then a co-admin.',
         '**Results** opens the results picker and the past results.',
         '**My players**, with the count of people in your list.',
-        '**Recent**: every game you are in, newest first, with its status tag.',
+        '**Live** games first, then **Recent**: every game you are in, newest first, with its status tag.',
         'Bottom bar: Home and your initials (your profile and settings).',
       ],
     },
@@ -192,13 +192,28 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
           'Draw a card each for the seating position.',
           'Tap players from the highest card to the lowest, in that order. The first tap goes to the top with the highest seat number, the next sits to its left, and so on round; the last tap is **seat 1**, one step right of the top.',
           'The table is a circle of initials. Each tap shows the full name and Player ID in the middle for a moment.',
-          'Seat 1 deals round 1 and is marked **Dealer**. The deal goes anticlockwise: the highest seat gets the first open card and deals round 2, then the seat below it, and so on. The scorecard columns follow the seats, seat 1 first.',
-          'Nobody\u2019s turn for the first open card is skipped. If the player due to deal is out of a pool, the next one still in on his left deals, even twice running. A new or returning player never gets it in his first round.',
+          'The open card leads. Nobody\u2019s turn for the first open card is ever skipped: it goes anticlockwise, the highest seat first in round 1, then the seat below it, and so on.',
+          'The dealer follows from it: this person deals because that person gets the open card. The app says it in one line, for example "Kiran deals round 4 because Sunil gets the open card." Seat 1 deals round 1 and is marked **Dealer**; the scorecard columns follow the seats, seat 1 first.',
           'Wrong tap? Tap the latest player again to take the number back.',
           'Once everyone is numbered, tap a player and use the ▲ ▼ arrows to move them one seat; tap them again to deselect. The arrows show in the middle of the circle, for the selected player only; the top seat has no ▲ and the lowest seat has no ▼.',
           '**Clear** removes every number. Every player needs a seat before **Next** (or **Start** when no co-admin step follows).',
           'Mid-game, admins open the same screen from the scorecard ⋮ › **Order of players**. It opens as a full page, prefilled, with **Dealer** on whoever deals next; **Done** saves it, the Log records it, played rounds keep their dealer and the next deal follows the new order.',
-          'Someone joins mid-game: they sit on the left of whoever got the last round\'s first open card, so nobody\'s turn for it moves. They get it only after playing a round. Move them from Order of players if the table sat them elsewhere. A pool player who is out keeps the seat; the deal and the open card skip it.',
+        ],
+        shot: {
+          file: 'order-of-players',
+          legend: [
+            'The highest card sits at the top, with the highest seat number. The next tap sits to its left, and so on round.',
+            '**Seat 1**, one step right of the top, is the last tap. It deals round 1 and is marked **Dealer**.',
+            'The middle says who deals round 1. Tap anyone to move them; **Show me** plays the three steps.',
+          ],
+        },
+      },
+      {
+        title: 'When someone joins or leaves',
+        bullets: [
+          'Someone joins mid-game: they sit on the left of whoever got the last round\'s first open card, so nobody\'s turn for it moves. That player deals; if he is out, the newcomer deals. Move them from Order of players if the table sat them elsewhere.',
+          'Someone is out of a pool: he keeps the seat; the deal and the open card skip it. If he was due to deal, the next one still in on his left deals, and the line ends "· Kiran is out."',
+          'A new or returning player never gets the open card in his first round.',
         ],
       },
       {
@@ -211,7 +226,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     ],
     tricky: [
       { id: 'not-in-list', q: 'The person I want is not in the list.', a: 'They are not in your My players yet. **Find in database** if they have an account (by their Player ID), **Add by initials** if they do not. Both seat them in this game at once.' },
-      { id: 'who-deals', q: 'Who deals first?', a: 'Seat 1 in the **Order of players** you set before Start: the lowest card, the last player you tapped. Then the player who got the first open card deals next; if he is out of a pool, the next player still in on his left deals. Played rounds keep their dealer.' },
+      { id: 'who-deals', q: 'Who deals first?', a: 'Seat 1 in the **Order of players** you set before Start (the lowest card, the last tap). After that the open card leads: "Kiran deals round 4 because Sunil gets the open card." If the player due to deal is out of a pool, the next player still in on his left deals. Played rounds keep their dealer.' },
       { id: 'twenty', q: 'Why can I not add a 21st player?', a: 'A game holds up to 20 players. Start a second game for the rest.' },
     ],
     alsoSee: ['game-type', 'add-players', 'my-players', 'scorecard'],
@@ -304,7 +319,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
           'One column per seat, one row per round. Points: minus numbers in the players\u2019 colours, the winner\u2019s plus in green. Pool: plus points; the winner\u2019s <<0>>.',
           'Five player columns to start. Pinch the table, or ⋮ › **Columns**, for **5 · 7 · Max** (Max fits as many as the phone can show); the phone remembers it for every game. Swipe the names or the scores sideways for the rest; the round numbers stay put.',
           'Turn the phone sideways to see the table alone, with no buttons or menu. Turn it upright to add a round.',
-          'Tap **Add round** for the next round; the dealer shown in the header is who deals it. Wrong dealer? Tap DEALS (or ⋮ › **Dealer**), pick the round and who really deals, then follow from there or change that round only.',
+          'Tap **Add round** for the next round. The line under the last round names both people: who deals it, and who gets the open card. The header marks them DEALS and OPENS. Wrong dealer? Tap DEALS (or ⋮ › **Dealer**), pick the round and who really deals, then follow from there or change that round only.',
         ],
       },
       {
@@ -590,7 +605,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     ],
     screenshot: {
       file: 'game-log',
-      legend: ['**All / Important** filter.', 'One row per change: who, when, what. Green dot = important.', 'An edited round opens to show before and after.'],
+      legend: ['**All / Important** filter.', 'One row per change: who, when, what. The dot: red = taken away, amber = edited, blue = people, green = created or completed, grey = routine.', 'An edited round opens to show before and after.'],
     },
     sections: [
       {
@@ -784,17 +799,17 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     icon: 'account-search-outline',
     purpose: 'New people by initials, or registered players from the database.',
     needToKnow: [
-      '**Add by initials**: three rows at a time. Cell 1 takes one letter and jumps on; cell 2 takes one or two letters or digits. The initials are the player\u2019s name for now.',
-      'Each row saves on its own. Saved players show as [Unregistered] until they sign up. There is no delete here; remove a player from the previous screen. Tap **Done** to go back; nothing else closes this screen.',
+      '**Add by initials**: one letter per box, first name then last name. The cursor moves on by itself, and a new row appears when the last one fills. The initials are the player\u2019s name for now.',
+      '**Save** (on the bar or the keyboard) saves every row with both letters at once. Then you see who was saved, each with **Edit** and **Remove**, and **Done** goes back. Saved players show as [Unregistered] until they sign up.',
       '**Find in database**: registered players only, by Player ID. Ask them for it (it is on their Profile), type the number and tap **Search**. Names, initials and emails are never searched.',
       '**Add to My players** adds the person to your list (it does not seat them). From New game, **Add to game** seats the person in this game and adds them to My players at the same time.',
     ],
     screenshot: {
       file: 'add-players',
       legend: [
-        'Add by initials: three rows, two cells each; **Save** on a row keeps it.',
-        'A saved row shows the letters the app picked; tap to change them.',
-        '**Done** goes back; rows you saved are already in. Find in database is the other way in: search by Player ID.',
+        'One letter per box: first name, then last name. The cursor moves on by itself; a new row appears when the last one fills.',
+        'Beside each row, who it will be: a new player, or the person in My players who already has those letters.',
+        '**Save** saves every row with both letters; a row with one letter waits. Then **Edit**, **Remove** and **Done** on the list of who was saved.',
       ],
     },
     sections: [
@@ -824,7 +839,7 @@ const topics: Record<HelpTopicKey, Omit<HelpTopic, 'key'>> = {
     ],
     tricky: [
       { id: 'not-found', q: 'Find in database finds nobody.', a: 'The number is wrong, or they have no account yet. Check the number with them, or use **Add by initials**; **Link to Player ID** later moves the scores to their account.' },
-      { id: 'done-only', q: 'Why is Done the only way out?', a: 'Every row saves on its own as you type, so there is nothing to cancel. Done just goes back.' },
+      { id: 'back-without-save', q: 'What if I go back without saving?', a: 'You are asked once: save the typed players, or discard them. A row with only one letter is left out.' },
     ],
     alsoSee: ['my-players', 'new-game', 'players-admins'],
     aliases: ['add by initials', 'find in database', 'find player', 'player id'],
