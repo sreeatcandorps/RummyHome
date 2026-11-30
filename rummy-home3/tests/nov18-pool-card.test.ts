@@ -36,7 +36,7 @@ test('ScoreTable in hug mode: placeholder row at 0 rounds, one empty row, maxHei
   assert.match(table, /style=\{hugging \? \[styles\.none, \{ maxHeight: maxBodyHeight \}\] : styles\.flex\}/, 'the body hugs up to the cap; Points keeps flex: 1');
   assert.match(table, /if \(hugRows\) verticalRef\.current\?\.scrollTo\(\{ y: newestRoundOffset\(roundCount, rowHeight, viewportHeight\.current\), animated \}\);\s*else verticalRef\.current\?\.scrollToEnd\(\{ animated \}\)/, 'hug: newest round at the bottom; full: the end as before');
   assert.match(table, /roundCount === 0 && hugging \?[\s\S]*?testID="score-table-placeholder-row"/, 'line 1 of 5 at 0 rounds is a round-row-height placeholder');
-  assert.match(table, /\{hugging \? <View style=\{\{ height: rowHeight \}\} testID="score-table-spacer-row" \/> : null\}/, 'the empty row between the rounds and the footer');
+  assert.match(table, /\{hugging \|\| nextDealLine \? \(\s*<View style=\{\[styles\.nextDealRow, \{ height: rowHeight \}\]\} testID=\{hugging \? 'score-table-spacer-row' : 'score-table-next-deal-row'\}>/, 'the empty row between the rounds and the footer (it names the next deal)');
   assert.doesNotMatch(table, /below\?: React\.ReactNode|\{below \?/, 'the landscape "standings below" slot is gone');
   assert.match(table, /tableHug: \{\s*flexGrow: 0,\s*flexShrink: 1,/);
 });

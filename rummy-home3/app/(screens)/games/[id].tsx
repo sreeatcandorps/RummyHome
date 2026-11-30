@@ -61,6 +61,8 @@ import { useActualToggle } from '@/hooks/useActualToggle';
 import { actual, anyShortened, exactLines, pointsGameMultiplier } from '@/utils/multiplier';
 import { newGameDraft } from '@/utils/newGameDraft';
 import { ROUND_SAVED_NOTE_MS, roundSavedMark, roundSavedNote, UNDO_MENU_ITEM } from '@/utils/roundSavedNote';
+import { nextDeal, nextDealNote, nextDealSentence } from '@/utils/nextDeal';
+import { shortNames } from '@/utils/reentrySeat';
 import { PointsRules } from '@/utils/gameSettings';
 import { isPoolGame, lastPlayerStanding, limitChangePreview, playersIn, poolLimitOf, poolStandings, poolStatusLabel, poolTotal, reentryBlock, REENTRY_BLOCK_TEXT, seatOf } from '@/utils/pool';
 
@@ -464,6 +466,8 @@ export default function GameScreen() {
   const dealerIdForRound = (roundIndex: number) => dealerForRound(rotation, roundIndex);
   const nextDealerId = game.isComplete ? undefined : nextDealer(rotation, maxRounds);
   const opensId = game.isComplete ? undefined : opensFor(rotation, nextDealerId);
+  const deal = game.isComplete ? null : nextDeal(rotation, maxRounds);
+  const shortName = shortNames(rotation.players, (playerId) => players.find((p) => p.id === playerId)?.name ?? '?');
   const rotationStartRounds = rotationStarts(rotation, maxRounds);
 
   const colorFor = (playerId: string) => seatColor(seats.findIndex((seat) => seat.id === playerId));
@@ -596,6 +600,7 @@ export default function GameScreen() {
       onTotalPress={pool || !chrome.taps ? undefined : () => setExactOpen(true)}
       emptyMessage={game.isComplete ? 'This game was closed with no rounds.' : chrome.bottomBar ? 'No rounds yet. Tap Add round to score the first hand.' : 'No rounds yet.'}
       footer={chrome.footer ? idFooter : undefined}
+      nextDealLine={deal ? nextDealSentence(deal, shortName) : undefined}
       // PR 24: a tap on a round number edits that round (the re-entry round too); the menu's Edit round stays.
       onRoundPress={chrome.taps && canScoreNow && !game.isComplete && !deleted ? openEditRound : undefined}
       // Pool upright (Nov 18): Sree's 5-line rule — see ScoreTable.hugRows.
@@ -620,6 +625,7 @@ export default function GameScreen() {
     isComplete: game.isComplete,
     canScore: canScoreNow,
     reentryPending: pool && players.some((player) => seatOf(game, player.id)?.reenteredRound === maxRounds + 1),
+    next: !pool && deal ? nextDealNote(deal, shortName) : undefined,
   });
 
   // Complete is outlined; Add round is the everyday tap, so it is the one filled green
