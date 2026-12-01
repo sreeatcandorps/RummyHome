@@ -58,8 +58,10 @@ tags: [nightly]
     start: 50%, 70%
     end: 50%, 40%
 - tapOn: "Add C D"
+# Selectors are regexes: unescaped, "(yellow ring)" never matched and the step passed only on the last look
+# at its timeout, if at all (nightly Nov 30: red with the text on screen).
 - scrollUntilVisible:
-    element: "Added now: 2 (yellow ring)"
+    element: "Added now: 2 \\(yellow ring\\)"
     direction: UP
     timeout: 15000
 - scrollUntilVisible:
