@@ -750,6 +750,9 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
 - The Nov 29 nightly (`c0f61a95`) passed on the tablet and the API 30 Pixel 4a (cold boot), so #192's two fixes hold.
   Its one red, `full/32` on the Pixel 6, was a tap on a row under the translucent navigation bar (edge-to-edge), which
   hit Home; the flow now nudges the list first (#197, merged `17f882ab`). No app change.
+- The Nov 30 nightly, the first with 057, ran the volume suite: four dealer and seating calls on a 20-player ×
+  500-round pool went 10–80× slower (late joiner 31 → 1,174 ms). Real games are short, but 058 brings them back with
+  no rule change. CI: the reference phone's full row gets 130 minutes, every other row stays at 90 (#200).
 
 ### 2026-11-29 — The dealer moves anticlockwise (057 on live, D151); the Pixel 4a boots cold in CI
 - #189 merged on Sree's yes (`8d9e9aac`): after each round the dealer moves anticlockwise, like the cards, under the
