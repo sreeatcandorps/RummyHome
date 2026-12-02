@@ -746,6 +746,15 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
   The claim RPCs stay on the server so links already sent still open until they expire. Link to Player ID (025)
   is now the one way to move an initials player's games to an account. D70's seat change becomes migration 054.
 
+### 2026-12-01 — Migration 058: dealer lookups fast again at 500 rounds (written, not applied)
+- 057's "who played this round" lookup read every score of the game once per seat, so in the nightly volume run's
+  20-player × 500-round pool a late join, a round save, a Dealer-sheet change and a seating change took 0.6–2.5 s
+  (budgets 300–500 ms; Nov 30 nightly red). 058 replaces that one internal function (`round_players`): the round is
+  found once through the live-round index and only its scores are read. No new index, no signature or rule change,
+  the same dealers, first cards and seats (pgTAP 47 compares the two bodies round by round); local volume run 756 →
+  38 ms, 391 → 33 ms, 1623 → 5 ms, 540 → 5 ms. Live has 057 and gets 058 only on Sree's yes after the merge; staging
+  gets 057 and 058 together.
+
 ### 2026-11-29 — The dealer moves anticlockwise (057 on live, D151); the Pixel 4a boots cold in CI
 - #189 merged on Sree's yes (`8d9e9aac`): after each round the dealer moves anticlockwise, like the cards, under the
   D148 rule (nobody's first card is skipped). Server `dealer_after_round` and app `dealerAfterRound` agree; a Points
