@@ -37,20 +37,41 @@ tags: [nightly]
 - assertVisible: "Add by initials"
 - assertVisible: "Find in database: add players to this game from the EZ Score database"
 - takeScreenshot: 32b-add-players-total-3
-# The full job runs after the smoke flows (since #94), which make Zed Zero and the Test players "recent";
-# R K and C D sit lower in the list, so scroll to each before tapping and back up for the total.
-- scrollUntilVisible:
-    element: "Add R K"
-    direction: DOWN
+# Pick R K and C D through the search box, as full/52 does: the row is then the first result, right under the
+# search. Scrolling the long list to them was flaky both ways: a row left at the bottom edge sat under the
+# 3-button bar and the tap hit Home (nightly Nov 29), and a nudge after the scroll pushed a row found near the
+# top off the screen (#200, Dec 1). The pick is confirmed by the row leaving the list; the keyboard stays up.
+- tapOn:
+    id: "picker-search"
+- eraseText: 15
+- inputText: "R K"
+- extendedWaitUntil:
+    visible: "Add R K"
     timeout: 15000
-- tapOn: "Add R K"
-- scrollUntilVisible:
-    element: "Add C D"
-    direction: DOWN
+- tapOn:
+    text: "Add R K"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    notVisible: "Add R K"
     timeout: 15000
-- tapOn: "Add C D"
+- tapOn:
+    id: "picker-search"
+- eraseText: 15
+- inputText: "C D"
+- extendedWaitUntil:
+    visible: "Add C D"
+    timeout: 15000
+- tapOn:
+    text: "Add C D"
+    waitToSettleTimeoutMs: 1000
+- extendedWaitUntil:
+    notVisible: "Add C D"
+    timeout: 15000
+- hideKeyboard
+# Selectors are regexes: unescaped, "(yellow ring)" never matched and the step passed only on the last look
+# at its timeout, if at all (nightly Nov 30: red with the text on screen).
 - scrollUntilVisible:
-    element: "Added now: 2 (yellow ring)"
+    element: "Added now: 2 \\(yellow ring\\)"
     direction: UP
     timeout: 15000
 - scrollUntilVisible:
