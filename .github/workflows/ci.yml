@@ -473,7 +473,9 @@ jobs:
     needs: [select, apk]
     if: needs.select.outputs.ui == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    # The reference phone runs smoke then all 17 full flows: about 80 minutes on a normal runner, and a slow
+    # one ran past 90 (nightly Nov 30, cancelled in 51-seating-20p).
+    timeout-minutes: ${{ matrix.suite == 'full' && 130 || 90 }}
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.select.outputs.matrix) }}
