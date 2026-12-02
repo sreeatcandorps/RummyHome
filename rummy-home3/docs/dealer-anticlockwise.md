@@ -42,7 +42,7 @@ and Meena (5), the first seat still in on Sunil's left, deals again. Nobody lose
 
 | Where | What it does | Change (as built, D148) |
 | --- | --- | --- |
-| `round_players`, `seat_walk`, `round_first_card`, `dealer_after_first_card`, `dealer_after_round`, `planned_dealer`, `pin_round_dealer` | the rule, server side | **057, new, internal** (no grant to anon or signed-in users) |
+| `round_players`, `seat_walk`, `round_first_card`, `dealer_after_first_card`, `dealer_after_round`, `planned_dealer`, `pin_round_dealer` | the rule, server side | **057, new, internal** (no grant to anon or signed-in users). **058** (Dec 1) rewrites `round_players` only, for speed: the same answers, found through the live-round index instead of reading every score of the game once per seat |
 | `next_in_rotation` (052) | the dealer after p_after | no longer called by anything; left as 052 wrote it |
 | `current_dealer` (052 body) | who deals the round being played | **057**: the Dealer-sheet override when valid, else `planned_dealer` |
 | `set_round_dealer` (052 body) | the Dealer sheet's "Round 7: X deals", the follow chain, its log line | **057**: every "dealer after" is `dealer_after_round` |
@@ -200,6 +200,9 @@ where they are; a pin for the round being played is used once, as before. A Poin
 live keeps his join round in `reentered_round`; nothing before 057 reads it outside a pool. CI's rollback replay rolls 057 back first, checks the old bodies, then
 re-applies 057.
 
+058 (speed only) has its own `rollback_058_dealer_speed.sql`: 057's `round_players` body again, the same answers at
+the old cost. The replay rolls 058 back first, then 057, and re-applies them in order.
+
 ## 7. Tests
 
 - pgTAP `46_dealer_anticlockwise_057.sql` (77 tests): the helpers' shape and grants, `round_rule_dealer`, `seat_walk`,
@@ -209,6 +212,11 @@ re-applies 057.
   where someone sits: 21 (rounds 4–6 now score everyone, so the newcomer has played), 32, 35, 38, 43, 44 (joins:
   seat after the first card, two joins in a row, pool) and 45 (re-entries: the default move with the pin, Keep seat,
   a picked seat, the first card at the last seat, already in place with an out seat between).
+- pgTAP `47_dealer_speed_058.sql` (40 tests): 058's `round_players` against 057's body on every round of every
+  game, after a join, an edited round, an undone round, a short round, an expense row, a viewer's score, a pool out,
+  late join and re-entry; and, in a 40-round game, one lookup reads one round row and no more score rows than
+  seats × seats (057's body fails that). The timings themselves are the nightly volume cases 107–110
+  (`ci/volume/run-volume.mjs`, the 20-player × 500-round pool).
 - Unit: `tests/dealer-anticlockwise-057.test.ts` (the table, the four cases through the same functions the screens
   use, the re-entry pin, the copy, the migration files) plus the D70 join, D139 re-entry and Dealer-sheet tests moved
   to the rule; the game U test now runs on the seed's real scores.

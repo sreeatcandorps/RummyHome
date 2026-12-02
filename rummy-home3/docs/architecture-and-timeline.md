@@ -746,6 +746,21 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
   The claim RPCs stay on the server so links already sent still open until they expire. Link to Player ID (025)
   is now the one way to move an initials player's games to an account. D70's seat change becomes migration 054.
 
+### 2026-12-02 — #200 merged; everything pending merges, then the staging APK
+- #200 (`af40c0a5`): the reference phone's full row gets 130 minutes, `full/32` picks players through the search box,
+  and the volume dealer check starts at the first saved round. Sree (11:39 AM PT): "Merge and yesterday, everything
+  that's pending … let's make sure there's nothing pending, and after that, we'll work on an APK." The last APK was
+  v17 on Nov 21; Play has 1.1.0 (build 15) since Nov 25.
+
+### 2026-12-01 — Migration 058: dealer lookups fast again at 500 rounds (written, not applied)
+- 057's "who played this round" lookup read every score of the game once per seat, so in the nightly volume run's
+  20-player × 500-round pool a late join, a round save, a Dealer-sheet change and a seating change took 0.6–2.5 s
+  (budgets 300–500 ms; Nov 30 nightly red). 058 replaces that one internal function (`round_players`): the round is
+  found once through the live-round index and only its scores are read. No new index, no signature or rule change,
+  the same dealers, first cards and seats (pgTAP 47 compares the two bodies round by round); local volume run 756 →
+  38 ms, 391 → 33 ms, 1623 → 5 ms, 540 → 5 ms. Live has 057 and gets 058 only on Sree's yes after the merge; staging
+  gets 057 and 058 together.
+
 ### 2026-11-30 — Nightly on `main`: #192 holds; one test red (full/32)
 - The Nov 29 nightly (`c0f61a95`) passed on the tablet and the API 30 Pixel 4a (cold boot), so #192's two fixes hold.
   Its one red, `full/32` on the Pixel 6, was a tap on a row under the translucent navigation bar (edge-to-edge), which
