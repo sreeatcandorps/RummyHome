@@ -752,6 +752,7 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
   a test sign-up got its code in the inbox and verified.
 - Sree's yes (7:27 PM PT) for the first staging APK: EAS profile `staging` from `main` `e2e35020`, the separate
   "EZ Score · Staging" app against `ezscore-staging`, no WhatsApp. The last APK before it was v17 (Nov 21).
+  Built 7:57 PM PT: EAS `f3a24d85-2dce-4d69-9aa7-85590468a9c3`, 1.1.0 build 3, [the APK](https://expo.dev/artifacts/eas/nrJrvdNId4h4LVgJ7YfhDqSq3nmT4H894987KN4aHes.apk); sent to Sree.
 - Design: Sree wants it "more classy", not "overly Indian", with less on each card (no scores on Home). Pictures
   first (D154); the Indian-motif themes of #185 / #186 are likely replaced.
 
