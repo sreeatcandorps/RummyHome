@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>EZ Score, the classy look: comparison sheets</title>
+<!-- Lays the frames made by ../make.mjs beside today's screens. Open with ?sheet=<name> (the names are in sheet.js). -->
+<style>
+@font-face { font-family: 'Roboto'; src: url('../.cache/fonts/Roboto.ttf'); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Roboto', sans-serif; -webkit-font-smoothing: antialiased; background: #fff; }
+.sheet { width: 1200px; padding: 40px 40px 44px; background: #FBFAF6; color: #1A1F1B; }
+.sheet h1 { font-size: 34px; line-height: 40px; font-weight: 800; letter-spacing: -0.3px; }
+.sheet .note { margin-top: 8px; font-size: 20px; line-height: 28px; color: #5A615B; max-width: 1040px; }
+.row { display: flex; gap: 32px; margin-top: 32px; align-items: flex-start; }
+.rowlabel { margin-top: 40px; margin-bottom: -16px; font-size: 22px; line-height: 28px; font-weight: 700; }
+.col { flex: 1 1 0; min-width: 0; }
+.cap { font-size: 20px; line-height: 26px; font-weight: 700; margin-bottom: 12px; }
+.cap span { display: block; font-weight: 400; color: #5A615B; font-size: 17px; line-height: 24px; }
+.shot { overflow: hidden; border-radius: 18px; box-shadow: 0 0 0 1px #DDD8CA, 0 8px 24px rgba(26, 31, 27, 0.08); background: #F5F2E8; line-height: 0; }
+.shot.band { border-radius: 10px; }
+.shot img { display: block; width: 100%; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="sheet.js"></script>
+</body>
+</html>
