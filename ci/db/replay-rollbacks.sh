@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Replay every rollback file in rummy-home3/supabase/rollback against a database that
-# has every migration (001–057) applied, check the function state after each, then re-apply the forward
+# has every migration (001–058) applied, check the function state after each, then re-apply the forward
 # migration and check again. Prints TAP so the report can pick it up.
 #
 # Env: DB_PSQL  — a psql command with connection args, e.g. "psql postgresql://..." or "sudo -u postgres psql -d ezscore_test"
@@ -26,8 +26,20 @@ echo "TAP version 13"
 
 fn_args() { q "select exists(select 1 from pg_proc where proname='$1' and pronamespace='public'::regnamespace and pg_get_function_identity_arguments(oid) = '$2')"; }
 
+# 058 (dealer lookups fast again: round_players finds the round once, through the live-round index; no rule
+# change — rolled back first, to 057's body)
+HAS_058=f
+if [ -f "$RB/rollback_058_dealer_speed.sql" ]; then
+  HAS_058=t
+  if apply "$RB/rollback_058_dealer_speed.sql"; then tap ok "rollback_058 applies"; else tap fail "rollback_058 applies: $(head -c 300 "$OUTERR")"; fi
+  [ "$(fn_exists round_players)" = t ] && [ "$(fn_has round_players 'join public.rounds r on r.id = s.round_id')" = t ] \
+    && [ "$(fn_has round_players 'r.game_id = p_game_id')" = f ] \
+    && tap ok "after rollback_058 round_players is the 057 body (the join through every score of the game)" \
+    || tap fail "after rollback_058 round_players should be the 057 body"
+fi
+
 # 057 (Q63 / D148: the deal moves anticlockwise from the first card — current_dealer, set_round_dealer, save_round,
-# set_seating_order, add_seated_player, reenter_player bodies and the internal helpers; rolled back first)
+# set_seating_order, add_seated_player, reenter_player bodies and the internal helpers; rolled back next)
 HAS_057=f
 if [ -f "$RB/rollback_057_dealer_anticlockwise.sql" ]; then
   HAS_057=t
@@ -583,6 +595,7 @@ FORWARD="013_results_privacy 014_save_round_atomic 015_link_seat_to_player 016_r
 [ "$HAS_054" = t ] && FORWARD="$FORWARD 054_join_left_of_dealer"
 [ "$HAS_056" = t ] && FORWARD="$FORWARD 056_reentry_left_of_dealer"
 [ "$HAS_057" = t ] && FORWARD="$FORWARD 057_dealer_anticlockwise"
+[ "$HAS_058" = t ] && FORWARD="$FORWARD 058_dealer_speed"
 for m in $FORWARD; do
   if apply "$MIG/$m.sql"; then tap ok "re-apply $m"; else tap fail "re-apply $m: $(head -c 300 "$OUTERR")"; fi
 done
@@ -789,6 +802,10 @@ if [ "$HAS_057" = t ]; then
     && [ "$(fn_has add_seated_player round_first_card)" = t ] && [ "$(fn_has reenter_player round_first_card)" = t ] \
     && [ "$(fn_args reenter_player 'p_game_id uuid, p_profile_id uuid, p_seat integer')" = t ] && [ "$(fn_args reenter_player 'p_game_id uuid, p_profile_id uuid')" = f ] \
     && tap ok "057 restored (the deal moves anticlockwise from the first card; joins and re-entries sit after it)" || tap fail "057 restored"
+fi
+if [ "$HAS_058" = t ]; then
+  [ "$(fn_has round_players 'r.game_id = p_game_id')" = t ] && [ "$(fn_has round_players 'join public.rounds r on r.id = s.round_id')" = f ] \
+    && tap ok "058 restored (round_players looks the round up once, through the live-round index)" || tap fail "058 restored"
 fi
 if [ "$HAS_053" = t ]; then
   [ "$(fn_exists short_player_name)" = t ] && [ "$(fn_has search_players short_player_name)" = t ] && [ "$(fn_has search_players ilike)" = f ] \
