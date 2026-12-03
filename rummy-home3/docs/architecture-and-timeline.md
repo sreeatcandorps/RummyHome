@@ -746,6 +746,15 @@ When you change **tooling, hosting, SDK major/minor, backend provider, store pat
   The claim RPCs stay on the server so links already sent still open until they expire. Link to Player ID (025)
   is now the one way to move an initials player's games to an account. D70's seat change becomes migration 054.
 
+### 2026-12-02 (evening) — 058 on live; staging ready; the staging APK goes (D154)
+- #201 merged (`e2e35020`). Build Bot applied 058 to live (precheck 0: every score's round is in its own game; the new
+  `round_players` body verified) and 057 then 058 to `ezscore-staging`. Staging sends sign-in codes through Resend SMTP;
+  a test sign-up got its code in the inbox and verified.
+- Sree's yes (7:27 PM PT) for the first staging APK: EAS profile `staging` from `main` `e2e35020`, the separate
+  "EZ Score · Staging" app against `ezscore-staging`, no WhatsApp. The last APK before it was v17 (Nov 21).
+- Design: Sree wants it "more classy", not "overly Indian", with less on each card (no scores on Home). Pictures
+  first (D154); the Indian-motif themes of #185 / #186 are likely replaced.
+
 ### 2026-12-02 — #200 merged; everything pending merges, then the staging APK
 - #200 (`af40c0a5`): the reference phone's full row gets 130 minutes, `full/32` picks players through the search box,
   and the volume dealer check starts at the first saved round. Sree (11:39 AM PT): "Merge and yesterday, everything
