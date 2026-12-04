@@ -1,0 +1,765 @@
+[
+ {
+  "id": "47389335772",
+  "number": "1334",
+  "when": "2026-12-04 19:20 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "e2e3502",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/47389335772",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "47090799769",
+  "number": "1333",
+  "when": "2026-12-03 12:45 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "e2e3502",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/47090799769",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46955427794",
+  "number": "1318",
+  "when": "2026-12-02 21:28 UTC",
+  "branch": "cursor/dealer-speed-058-f877",
+  "pr": "201",
+  "sha": "011033e",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46955427794",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46955213391",
+  "number": "1314",
+  "when": "2026-12-02 19:52 UTC",
+  "branch": "cursor/docs-189-merged-f877",
+  "pr": "195",
+  "sha": "a020f5c",
+  "tier": "pr",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46955213391",
+  "passed": 0,
+  "total": 0,
+  "crashes": 0,
+  "jobs": []
+ },
+ {
+  "id": "46954693078",
+  "number": "1310",
+  "when": "2026-12-02 19:46 UTC",
+  "branch": "cursor/dealer-speed-058-f877",
+  "pr": "201",
+  "sha": "cf819e9",
+  "tier": "pr",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46954693078",
+  "passed": 0,
+  "total": 0,
+  "crashes": 0,
+  "jobs": []
+ },
+ {
+  "id": "46824794598",
+  "number": "1305",
+  "when": "2026-12-02 08:07 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "17f882a",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46824794598",
+  "passed": 203,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": false
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46682588264",
+  "number": "1304",
+  "when": "2026-12-01 16:24 UTC",
+  "branch": "cursor/nightly-dec1-reds-f877",
+  "pr": "200",
+  "sha": "3af2697",
+  "tier": "pr",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46682588264",
+  "passed": 60,
+  "total": 60,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-a",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-b",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46669118870",
+  "number": "1300",
+  "when": "2026-12-01 16:14 UTC",
+  "branch": "cursor/dealer-speed-058-f877",
+  "pr": "201",
+  "sha": "406dc5a",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46669118870",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46663171240",
+  "number": "1296",
+  "when": "2026-12-01 15:40 UTC",
+  "branch": "cursor/nightly-dec1-reds-f877",
+  "pr": "200",
+  "sha": "131f99a",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46663171240",
+  "passed": 203,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": false
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46521410096",
+  "number": "1294",
+  "when": "2026-11-30 23:33 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "17f882a",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46521410096",
+  "passed": 186,
+  "total": 187,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": false
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46434736747",
+  "number": "1288",
+  "when": "2026-11-30 14:48 UTC",
+  "branch": "cursor/nightly-full32-f877",
+  "pr": "197",
+  "sha": "f256820",
+  "tier": "pr",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46434736747",
+  "passed": 60,
+  "total": 60,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-a",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-b",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46328533764",
+  "number": "1283",
+  "when": "2026-11-30 01:05 UTC",
+  "branch": "cursor/next-dealer-sentence-94eb",
+  "pr": "196",
+  "sha": "760e9ee",
+  "tier": "pr",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46328533764",
+  "passed": 91,
+  "total": 91,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-a",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-b",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke-a",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke-b",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46324419113",
+  "number": "1281",
+  "when": "2026-11-30 00:21 UTC",
+  "branch": "cursor/next-dealer-sentence-94eb",
+  "pr": "196",
+  "sha": "de3bbd5",
+  "tier": "pr",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46324419113",
+  "passed": 90,
+  "total": 91,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-a",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-b",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke-a",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke-b",
+    "ok": false
+   }
+  ]
+ },
+ {
+  "id": "46318809673",
+  "number": "1278",
+  "when": "2026-11-29 23:21 UTC",
+  "branch": "cursor/small-batch-6-f877",
+  "pr": "194",
+  "sha": "63910a6",
+  "tier": "pr",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46318809673",
+  "passed": 91,
+  "total": 91,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-a",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "smoke-b",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke-a",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke-b",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "46289283443",
+  "number": "1271",
+  "when": "2026-11-29 18:55 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "c0f61a9",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/46289283443",
+  "passed": 203,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": false
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ }
+]
