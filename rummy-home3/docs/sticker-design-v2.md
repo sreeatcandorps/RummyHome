@@ -53,7 +53,7 @@ Each sheet shows **four phones** in a 2×2 grid, with today's real Dec 2 app in 
 
 I read "keeping both" as **keeping light and dark**. Both estimates include both.
 
-**The top row (today's design with stickers): three build PRs, small to medium, no migration.**
+**Today's design with stickers (A, the top row of each screen's four phones): three build PRs, small to medium, no migration.**
 
 | PR | What changes | Size |
 | --- | --- | --- |
@@ -67,9 +67,9 @@ The three can run at the same time. After them: the Help pictures that show Home
 - **Risks:** the stickers on the small phone with large text (each PR is checked there); keeping every word, so the device tests still find "Active", "Creator" and the rest; the sticker art looking like one set, which is the clean-up pass in PR 1.
 - **Not changing:** the app icon on the phone's home screen and in Play. That is a separate step if you want it.
 
-**The bottom row (the new look): about five PRs, medium to large, no migration.** It needs the same three, plus new colours for every screen in light and dark, and Home without the boxes around Live and Recent. So every screen, every Help picture and every Play screenshot has to be redone and checked. "Round N" on the cards needs no migration: each game already stores its round.
+**The new look (B, the bottom row of each screen's four phones): about five PRs, medium to large, no migration.** It needs the same three, plus new colours for every screen in light and dark, and Home without the boxes around Live and Recent. So every screen, every Help picture and every Play screenshot has to be redone and checked. "Round N" on the cards needs no migration: each game already stores its round.
 
-Your words, "without changing the theme too much", fit the top row.
+Your words, "without changing the theme too much", fit today's design with stickers. (The sticker sheet's two rows are just light and dark.)
 
 ## What is loud and what is quiet
 
