@@ -1,6 +1,6 @@
 # Stickers on the real screens (v2 — light and dark)
 
-*Dec 6 2026. Pictures only. Nothing is built and nothing is decided.*
+*Dec 5 2026. Drawn by Gemini. Pictures only. Nothing is built and nothing is decided.*
 
 Sree, Dec 5 2026:
 
@@ -13,7 +13,7 @@ Sree, Dec 5 2026:
 Each sheet shows **four phones** in a 2×2 grid, with today's real Dec 2 app in the top-right corner for reference. Every word, number, and button from today is still there.
 
 - **Top row — A (Light & Dark):** today's Felt & Brass light and green-black dark colours, with the new stickers and quieter status labels.
-- **Bottom row — B (Light & Dark):** the new look built around the stickers — warm studio paper in light, matte dark graphite in dark, one border level instead of cards inside boxes, and optional `Round N` on live cards.
+- **Bottom row — B (Light & Dark):** the new look built around the stickers — warm studio paper in light, matte dark graphite in dark, one border level instead of cards inside boxes, and optional `Round N` on live cards (the round numbers in the pictures are samples; today's Home does not show the round).
 
 ## Home
 
