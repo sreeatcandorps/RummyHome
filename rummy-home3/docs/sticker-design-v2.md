@@ -1,6 +1,6 @@
 # Stickers on the real screens (v2 — light and dark)
 
-*Dec 5 2026. Drawn by Gemini. Pictures only. Nothing is built and nothing is decided.*
+*Dec 5 2026. Drawn by Gemini. Pictures only. Both plans below are recorded and **on hold** (Sree, 9:17 PM: "Let's add both as separate PRs, the 3 PRs and the 5 PRs, and let's put them on hold for now"; D158).*
 
 Sree, Dec 5 2026:
 
