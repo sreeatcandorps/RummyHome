@@ -652,7 +652,7 @@ const STICKER_LIST = [
   { file: 'podium', name: 'Winners podium', meaning: 'Pool game', where: 'Pool cards & Pool scorecard' },
   { file: 'scorecard', name: 'Scorecard', meaning: 'Points game', where: 'Points cards & Points scorecard' },
   { file: 'trophy', name: 'Trophy', meaning: 'Results', where: 'Results button on Home' },
-  { file: 'friends', name: 'Friends hugging', meaning: 'My players', where: 'My players button on Home' },
+  { file: 'friends', name: 'Friends hugging (three men)', meaning: 'My players', where: 'My players button on Home' },
   { file: 'auto', name: 'Auto-rickshaw', meaning: 'Who deals', where: 'DEALS header & saved bar' },
   { file: 'crown', name: 'Crown', meaning: 'Game winner', where: 'Winner column (finished)' },
 ];

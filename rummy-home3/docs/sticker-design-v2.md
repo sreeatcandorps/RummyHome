@@ -41,13 +41,35 @@ Each sheet shows **four phones** in a 2×2 grid, with today's real Dec 2 app in 
 | Winners podium (1st–2nd–3rd medals) | A Pool game (tournament) | Every Pool card and Pool scorecard | The yellow `P1` square |
 | Scorecard & pencil | A Points game | Every Points card and Points scorecard | The yellow `S1` square |
 | Trophy | Results | The Results button on Home | The small podium icon |
-| Friends hugging | My players | The My players button on Home | The small people icon |
+| Three friends hugging (men) | My players | The My players button on Home | The small people icon |
 | Auto-rickshaw | Who deals | Next to `DEALS` on the Scorecard and on the "Round saved" bar | The small crown by `DEALS` (so crown means winner only) |
 | Crown | The winner | Top of the winner's column on a finished Scorecard | The small flat crown icon |
 
 **Why `Live · 6` and `Recent` have no stickers:** putting stickers on section headings repeats meanings and pulls attention away from the actual game cards. Keeping those headings quiet makes the game stickers easier to scan.
 
 **Yes on the logo sticker:** turning the jester into a full-circle die-cut sticker fixes the cream corners in dark mode and ties the top of the app into the rest of the sticker set.
+
+## How hard is it? (Sree, Dec 5: "Can I get an estimate on how hard this is going to be, this whole design change? … keeping both.")
+
+I read "keeping both" as **keeping light and dark**. Both estimates include both.
+
+**The top row (today's design with stickers): three build PRs, small to medium, no migration.**
+
+| PR | What changes | Size |
+| --- | --- | --- |
+| 1 | The final stickers (one clean-up pass so they match) and the round jester logo at the top of Home, Sign in and the welcome screens | small |
+| 2 | Home: the game card (one shared piece, used by Live, Recent and Deleted games) gets its sticker and number tag; Active, Creator and the type become quiet grey; Results and My players get their stickers | medium |
+| 3 | The Scorecard: the score pad or podium at the top, the facts as quiet text, the auto by DEALS, the crown for the winner, the auto on the "Round saved" note | medium |
+
+The three can run at the same time. After them: the Help pictures that show Home or the Scorecard are re-cut, and later the Play screenshots (uploading them needs your yes).
+
+- **Migration:** none. No new library: the stickers are seven small pictures (well under 1 MB in total).
+- **Risks:** the stickers on the small phone with large text (each PR is checked there); keeping every word, so the device tests still find "Active", "Creator" and the rest; the sticker art looking like one set, which is the clean-up pass in PR 1.
+- **Not changing:** the app icon on the phone's home screen and in Play. That is a separate step if you want it.
+
+**The bottom row (the new look): about five PRs, medium to large, no migration.** It needs the same three, plus new colours for every screen in light and dark, and Home without the boxes around Live and Recent. So every screen, every Help picture and every Play screenshot has to be redone and checked. "Round N" on the cards needs no migration: each game already stores its round.
+
+Your words, "without changing the theme too much", fit the top row.
 
 ## What is loud and what is quiet
 
