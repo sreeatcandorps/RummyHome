@@ -43,10 +43,11 @@ Before suggesting a design, writing a spec, or building any UI change:
 - **Keep it simple.** "We have to keep this app simple and not complicate it. A lot of times, people just play the game, do the results, and then they send it to each other, and it's done. No one cares about having a super accurate history … I don't want to over-engineer it."
 - In practice: when options differ in bookkeeping, pick the one with the fewest states and dialogs. A warning beats a refusal. A saved result is a snapshot, not a ledger; it never changes, and a stale one is simply marked (D49). Add history or audit detail only when a real case from use asks for it.
 
-## Agents and models (Sree, Nov 25 2026 — D92–D94)
+## Agents and models (Sree, Nov 25 2026 — D92–D94; Dec 7 2026 — D159)
 
-- **Main agent**: the Claude Opus 5.5 agent Sree talks to through Build Bot. It keeps how we work, the docs and the board, runs the daily sweep, and starts a subagent (its own cloud machine, its own branch) for each piece of work, with the model below. It opens the subagent's PR and answers for it.
-- **Models** (D92):
+- **Claude Code builds** (D159): Claude Desktop's Code tab on Sree's Windows PC, or a cloud session from the Claude Android app, does all the building (specs, mockups, app code, tests, docs, PRs) and follows [`CLAUDE.md`](CLAUDE.md). Sree talks to it directly. Nothing is relayed through a Cursor Main agent any more (D94 superseded).
+- **Build Bot does the non-build work**: it passes on Sree's words when he uses it, does the D80 merges, and does the merges, live migrations, EAS builds and Play uploads Sree said yes to.
+- **Models** (D92, a guide; in Claude Code the session uses the model Sree picks):
 
 | Job | Model |
 | --- | --- |
@@ -55,7 +56,7 @@ Before suggesting a design, writing a spec, or building any UI change:
 | Writing and fixing tests | Claude Sonnet 5.5 |
 | Research and read-only checks | Grok 4.7 |
 
-- **Daily sweep** (D93): once a day the Main agent reads every PR merged or opened since the last sweep, the open issues and the board, and brings `decisions.md`, `next-up.md`, `how-we-work.md` and `architecture-and-timeline.md` up to date in one docs PR. One owner, so nothing falls between two agents (D91).
+- **Daily sweep** (D93; who runs it after the Dec 7 move is Q69, default: the first Claude Code session of the day): once a day the sweep reads every PR merged or opened since the last sweep, the open issues and the board, and brings `decisions.md`, `next-up.md`, `how-we-work.md` and `architecture-and-timeline.md` up to date in one docs PR. One owner, so nothing falls between two agents (D91).
 
 ## Talking to Sree
 

@@ -1,18 +1,23 @@
 # CLAUDE.md: how Claude Code works on EZ Score
 
-Claude Code (Claude Desktop's Code tab on Sree's Windows PC, or a cloud session started from the Claude app)
-follows this file. It is short on purpose. The full rules are in [`AGENTS.md`](AGENTS.md), and every product
+Claude Code (Claude Desktop's Code tab on Sree's Windows PC, or a cloud session started from the Claude Android
+app) follows this file. It is short on purpose. The full rules are in [`AGENTS.md`](AGENTS.md), and every product
 decision is in [`rummy-home3/docs/decisions.md`](rummy-home3/docs/decisions.md). **If this file and `AGENTS.md`
 ever disagree, `AGENTS.md` wins.** Fix this file in a PR and tell Sree.
 
 The app lives in `rummy-home3/` (Expo / React Native + Supabase). The share site is `rummy-home3/public/`.
 
+**Who does what (D159, Dec 7 2026):** Claude Code does all the building: specs, mockups, app code, tests, docs
+and PRs. Sree talks to Claude directly; nothing is relayed through a Cursor "Main agent" any more. Build Bot does
+the non-build work: it passes on Sree's words when he uses it, does the D80 merges, and does the merges, live
+migrations, EAS builds and Play uploads Sree said yes to.
+
 ## 1. Before any work
 
 1. Read [`AGENTS.md`](AGENTS.md), then the section of [`decisions.md`](rummy-home3/docs/decisions.md) for your
    area, then the area's spec (the list is in `AGENTS.md` → *Required reading*).
-2. Read the first five lines of [`rummy-home3/docs/next-up.md`](rummy-home3/docs/next-up.md) (*For Sree today*).
-3. Load the project skill that applies. They live in `.cursor/skills/` and are plain Markdown, so read them like
+2. Read the five *For Sree today* lines at the top of [`rummy-home3/docs/next-up.md`](rummy-home3/docs/next-up.md).
+3. Load the project skill that applies. Each is `.cursor/skills/<name>/SKILL.md`, plain Markdown, so read it like
    any other doc: `show-then-build`, `screenshot-matrix`, `pr-write-up`, `bug-proof`, `small-fixes-batch`.
 4. Read [`rummy-home3/docs/design-review-checklist.md`](rummy-home3/docs/design-review-checklist.md) before any
    design, spec or UI change.
@@ -40,12 +45,15 @@ Anything a user will see also needs a mockup (`show-then-build`, D87):
 **Branches and PRs:**
 
 - One feature means one branch from `main` and one PR, opened with
-  [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md).
+  [`.github/PULL_REQUEST_TEMPLATE.md`](.github/PULL_REQUEST_TEMPLATE.md). A stack is at most two PRs deep.
 - Small fixes (under an hour, one screen, no migration) are rows in the batch table in `next-up.md` and are built
   together in one PR when Sree says build (`small-fixes-batch`).
 - Open PRs are capped at three (D81). Three build PRs should be running when there is approved work (D96).
   Parked PRs don't count toward either number.
-- Run `npm run typecheck` and `npm test` in `rummy-home3/` before pushing.
+- Run `npm run typecheck` and `npm test` in `rummy-home3/` before pushing, and update the Maestro flows in
+  `rummy-home3/e2e/` that your change breaks.
+- When tooling, distribution or a major module changes, update `rummy-home3/docs/architecture-and-timeline.md`
+  (`.cursor/rules/architecture-timeline.mdc`).
 
 ## 3. Question the idea, keep the hierarchy
 
@@ -102,7 +110,7 @@ A yes counts only for that exact action. "Go ahead" on a different question, or 
 
 Never, even with a yes in passing:
 
-- **Never hard-delete games.** Delete only hides a game, and nothing is ever removed from the database (F13, migration 046).
+- **Never hard-delete games.** Delete only hides a game, and nothing is ever removed from the database (Sree, Nov 15; migration 046).
 - **Never put secrets** (keys, tokens, passwords, the Resend key) in code, commits, PR text or chat. Never ask for
   one in chat. Secrets go in the service's own settings or CI secrets.
 
@@ -117,6 +125,9 @@ A PR to `main` may merge without asking only when **all** of these hold (D80; `A
   screenshot matrix filled in.
 
 Per `AGENTS.md`, Build Bot does these merges. Claude opens the PR and says in *For Sree* that it qualifies under D80.
+
+When a pre-approved action goes wrong (a staging seed fails, a merged PR turns `main` red), stop doing that kind of
+action, say so at the top of *For Sree*, and fix it first.
 
 ## 9. Product rules that are easy to break
 
