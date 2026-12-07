@@ -2,7 +2,7 @@
 
 ## Words used in the app
 - **My players**: your own list (the people you play with). Shown on the My players tab and the New game picker.
-- **Find player in database**: search registered players only (name, player ID, or a full email).
+- **Find player in database**: find a registered player by **Player ID only**. Names and e-mails are not searchable, and the result shows the number and name only ("#57 · Ravi K."), or "No one has #58" (D113).
 - **Registered player**: has an account with a confirmed email. Anyone in the database is registered.
 - **Unregistered player**: added by you with a name or just initials. Lives in your My players.
 
