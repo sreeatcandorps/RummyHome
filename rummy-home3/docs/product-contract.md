@@ -52,7 +52,7 @@ Game settings start from profile defaults and are copied onto the game at creati
 - Score types are `drop`, `middle_drop`, `rummy`, `count`, and `expense`.
 - `drop`, `middle_drop`, `count`, and `expense` scores are non-positive.
 - `rummy` scores are positive balancing scores.
-- The dealer for round `n` is `game_players[(n - 1) % active_player_count]`.
+- The dealer moves anticlockwise after each round: seat 1 deals round 1, the top seat (seat N) deals round 2, then N−1, skipping players who are out (D142, migration 057). The first card also goes anticlockwise among players still in and never skips anyone; the dealer is the first player in on that player's left, and a newcomer sits on the left of the player who got this round's first card (D148). The Scorecard names the next dealer and why (D150). D58's `(n - 1) % count` rule is superseded.
 - Completed games are immutable except token/prize adjustments by a game admin.
 - Undo records metadata on the round. It should not silently delete history once server persistence is enabled.
 
