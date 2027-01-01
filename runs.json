@@ -1,0 +1,902 @@
+[
+ {
+  "id": "53170142330",
+  "number": "1386",
+  "when": "2027-01-01 18:34 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/53170142330",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "53003772463",
+  "number": "1385",
+  "when": "2026-12-31 18:31 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/53003772463",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "52794881796",
+  "number": "1384",
+  "when": "2026-12-30 18:35 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/52794881796",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "52568799957",
+  "number": "1383",
+  "when": "2026-12-29 18:50 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/52568799957",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "52370832768",
+  "number": "1382",
+  "when": "2026-12-28 21:22 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/52370832768",
+  "passed": 203,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": false
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "52132917988",
+  "number": "1381",
+  "when": "2026-12-27 17:23 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/52132917988",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "51968202706",
+  "number": "1380",
+  "when": "2026-12-26 17:04 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/51968202706",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "51812439540",
+  "number": "1379",
+  "when": "2026-12-25 17:57 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/51812439540",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "51620708653",
+  "number": "1378",
+  "when": "2026-12-24 17:41 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/51620708653",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "51378661671",
+  "number": "1377",
+  "when": "2026-12-23 17:54 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/51378661671",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "51109258227",
+  "number": "1376",
+  "when": "2026-12-22 18:01 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/51109258227",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "50870164534",
+  "number": "1375",
+  "when": "2026-12-21 20:03 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/50870164534",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "50640806848",
+  "number": "1374",
+  "when": "2026-12-20 16:51 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/50640806848",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "50501132661",
+  "number": "1373",
+  "when": "2026-12-19 16:42 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/50501132661",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ },
+ {
+  "id": "50327651762",
+  "number": "1372",
+  "when": "2026-12-18 17:26 UTC",
+  "branch": "main",
+  "pr": "",
+  "sha": "6cf0168",
+  "tier": "nightly",
+  "url": "https://github.com/sreeatcandorps/RummyHome/actions/runs/50327651762",
+  "passed": 204,
+  "total": 204,
+  "crashes": 0,
+  "jobs": [
+   {
+    "device": "pixel4a",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "chaos",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "full",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "monkey",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "roles",
+    "ok": true
+   },
+   {
+    "device": "pixel6",
+    "suite": "two-device",
+    "ok": true
+   },
+   {
+    "device": "pixel7pro",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "small",
+    "suite": "smoke",
+    "ok": true
+   },
+   {
+    "device": "tablet",
+    "suite": "smoke",
+    "ok": true
+   }
+  ]
+ }
+]
